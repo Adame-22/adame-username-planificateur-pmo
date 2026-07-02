@@ -1,12 +1,22 @@
+import { Playfair_Display } from "next/font/google";
+import "./globals.css";
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+});
+
 export const metadata = {
-  title: "Planificateur PMO — CCPM / PERT",
-  description: "Cadrez un projet en trois minutes : jalons proportionnés, buffer projet, fever chart et registre de risques.",
+  title: "Une date ?",
+  description: "Un petit site fait avec amour pour te poser une question.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr">
-      <body style={{ margin: 0 }}>{children}</body>
+    <html lang="fr" className={playfair.variable}>
+      <body>{children}</body>
     </html>
   );
 }
