@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Planificateur PMO — CCPM / PERT",
-  description: "Cadrez un projet en trois minutes : jalons proportionnés, buffer projet, fever chart et registre de risques.",
+  title: "Une question pour toi 💌",
+  description: "Une petite surprise rien que pour toi.",
 };
 
 export default function RootLayout({ children }) {

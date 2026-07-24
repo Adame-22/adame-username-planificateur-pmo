@@ -1,5 +1,5 @@
-import PMOPlanner from "./PMOPlanner";
+import DateProposal from "./DateProposal";
 
 export default function Page() {
-  return <PMOPlanner />;
+  return <DateProposal />;
 }
