@@ -11,6 +11,7 @@ const FOOD_OPTIONS = [
   { key: "ramen", label: "Ramen", emoji: "🍜" },
 ];
 
+const STEPS = ["ask", "confirm", "schedule", "food", "massage", "final"];
 const DODGE_RADIUS = 110;
 
 function formatDate(value) {
@@ -29,34 +30,70 @@ export default function DateProposal() {
   const [dateValue, setDateValue] = useState("");
   const [timeValue, setTimeValue] = useState("");
   const [food, setFood] = useState(null);
+  const [massage, setMassage] = useState(null);
+
+  const stepIndex = STEPS.indexOf(step);
 
   return (
     <div style={styles.page}>
       <div style={styles.card}>
-        {step === "ask" && <AskStep onYes={() => setStep("confirm")} />}
-        {step === "confirm" && (
-          <ConfirmStep onNext={() => setStep("schedule")} />
-        )}
-        {step === "schedule" && (
-          <ScheduleStep
-            dateValue={dateValue}
-            timeValue={timeValue}
-            onChangeDate={setDateValue}
-            onChangeTime={setTimeValue}
-            onNext={() => setStep("food")}
-          />
-        )}
-        {step === "food" && (
-          <FoodStep
-            food={food}
-            onPick={setFood}
-            onNext={() => setStep("final")}
-          />
-        )}
-        {step === "final" && (
-          <FinalStep dateValue={dateValue} timeValue={timeValue} food={food} />
-        )}
+        <StepDots current={stepIndex} total={STEPS.length} />
+        <div key={step} style={styles.stepAnimation}>
+          {step === "ask" && <AskStep onYes={() => setStep("confirm")} />}
+          {step === "confirm" && (
+            <ConfirmStep onNext={() => setStep("schedule")} />
+          )}
+          {step === "schedule" && (
+            <ScheduleStep
+              dateValue={dateValue}
+              timeValue={timeValue}
+              onChangeDate={setDateValue}
+              onChangeTime={setTimeValue}
+              onNext={() => setStep("food")}
+            />
+          )}
+          {step === "food" && (
+            <FoodStep
+              food={food}
+              onPick={setFood}
+              onNext={() => setStep("massage")}
+            />
+          )}
+          {step === "massage" && (
+            <MassageStep
+              massage={massage}
+              onPick={setMassage}
+              onNext={() => setStep("final")}
+            />
+          )}
+          {step === "final" && (
+            <FinalStep
+              dateValue={dateValue}
+              timeValue={timeValue}
+              food={food}
+              massage={massage}
+            />
+          )}
+        </div>
       </div>
+    </div>
+  );
+}
+
+function StepDots({ current, total }) {
+  if (current < 2) return null;
+  return (
+    <div style={styles.dotsRow}>
+      {Array.from({ length: total - 2 }).map((_, i) => (
+        <div
+          key={i}
+          style={{
+            ...styles.dot,
+            ...(i === current - 2 ? styles.dotActive : {}),
+            ...(i < current - 2 ? styles.dotDone : {}),
+          }}
+        />
+      ))}
     </div>
   );
 }
@@ -115,7 +152,10 @@ function AskStep({ onYes }) {
         type="button"
         style={{ ...styles.noButton, top: noPos.top, left: noPos.left }}
         onMouseEnter={dodge}
-        onTouchStart={dodge}
+        onTouchStart={(event) => {
+          event.preventDefault();
+          dodge();
+        }}
         onClick={(event) => {
           event.preventDefault();
           dodge();
@@ -220,18 +260,68 @@ function FoodStep({ food, onPick, onNext }) {
   );
 }
 
-function FinalStep({ dateValue, timeValue, food }) {
+function MassageStep({ massage, onPick, onNext }) {
+  return (
+    <div style={styles.stepBody}>
+      <div style={styles.emoji}>💆</div>
+      <h1 style={styles.title}>Et pour finir la soirée en beauté ?</h1>
+      <p style={styles.subtitle}>
+        Je t'offre un massage rien que pour toi, à la maison
+      </p>
+      <div style={styles.massageRow}>
+        <button
+          type="button"
+          style={{
+            ...styles.massageCard,
+            ...(massage === true ? styles.foodCardSelected : {}),
+          }}
+          onClick={() => onPick(true)}
+        >
+          <div style={styles.foodEmoji}>💆‍♀️</div>
+          <div>Oui, avec plaisir</div>
+        </button>
+        <button
+          type="button"
+          style={{
+            ...styles.massageCard,
+            ...(massage === false ? styles.foodCardSelected : {}),
+          }}
+          onClick={() => onPick(false)}
+        >
+          <div style={styles.foodEmoji}>😌</div>
+          <div>Juste la soirée</div>
+        </button>
+      </div>
+      <button
+        style={{
+          ...styles.primaryButton,
+          opacity: massage !== null ? 1 : 0.5,
+          cursor: massage !== null ? "pointer" : "not-allowed",
+        }}
+        disabled={massage === null}
+        onClick={onNext}
+      >
+        Continuer
+      </button>
+    </div>
+  );
+}
+
+function FinalStep({ dateValue, timeValue, food, massage }) {
   const foodLabel = FOOD_OPTIONS.find((option) => option.key === food);
   return (
     <div style={styles.stepBody}>
-      <h1 style={styles.title}>
-        Ravi(e) que tu n'aies pas dit non 😌
-      </h1>
+      <h1 style={styles.title}>Ravi(e) que tu n'aies pas dit non 😌</h1>
       <p style={styles.finalText}>
         Sois prêt(e) {dateValue ? `le ${formatDate(dateValue)}` : ""}
         {timeValue ? ` à ${timeValue}` : ""}, je viens te chercher 🚗
         {foodLabel ? ` direction ${foodLabel.label.toLowerCase()} ${foodLabel.emoji}` : ""}
       </p>
+      {massage && (
+        <p style={styles.finalText}>
+          Et pour finir la soirée... un massage rien que pour toi 💆✨
+        </p>
+      )}
       <p style={styles.ps}>P.S. je t'aime, à bientôt ❤️</p>
       <div style={styles.hearts}>♥ ♥ ♥ ♥ ♥</div>
     </div>
@@ -240,11 +330,11 @@ function FinalStep({ dateValue, timeValue, food }) {
 
 const styles = {
   page: {
-    minHeight: "100vh",
+    minHeight: "100dvh",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    padding: 24,
+    padding: "24px 16px",
     background:
       "linear-gradient(160deg, #ffe1ee 0%, #f3d6ff 50%, #dcd6ff 100%)",
     fontFamily: "Georgia, 'Times New Roman', serif",
@@ -256,8 +346,30 @@ const styles = {
     background: "rgba(255,255,255,0.92)",
     borderRadius: 24,
     boxShadow: "0 20px 60px rgba(120, 60, 120, 0.25)",
-    padding: "40px 32px",
+    padding: "32px 24px",
     overflow: "hidden",
+  },
+  dotsRow: {
+    display: "flex",
+    justifyContent: "center",
+    gap: 8,
+    marginBottom: 18,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: "50%",
+    background: "#e6c9de",
+  },
+  dotActive: {
+    background: "#e8547e",
+    width: 20,
+  },
+  dotDone: {
+    background: "#f0a8c0",
+  },
+  stepAnimation: {
+    animation: "stepIn 0.35s ease-out",
   },
   stepBody: {
     position: "relative",
@@ -270,7 +382,7 @@ const styles = {
   },
   emoji: { fontSize: 42 },
   title: {
-    fontSize: 26,
+    fontSize: 24,
     color: "#5b2a52",
     margin: "0 0 4px",
     lineHeight: 1.3,
@@ -290,11 +402,13 @@ const styles = {
     color: "#fff",
     border: "none",
     borderRadius: 999,
-    padding: "14px 36px",
+    padding: "16px 40px",
     fontSize: 18,
     fontFamily: "inherit",
     cursor: "pointer",
     boxShadow: "0 8px 20px rgba(232, 84, 126, 0.4)",
+    minHeight: 48,
+    touchAction: "manipulation",
   },
   noButton: {
     position: "absolute",
@@ -302,24 +416,27 @@ const styles = {
     color: "#fff",
     border: "none",
     borderRadius: 999,
-    padding: "10px 22px",
+    padding: "12px 22px",
     fontSize: 15,
     fontFamily: "inherit",
     cursor: "pointer",
     transition: "top 0.15s ease-out, left 0.15s ease-out",
+    touchAction: "none",
   },
   primaryButton: {
     background: "#e8547e",
     color: "#fff",
     border: "none",
     borderRadius: 999,
-    padding: "14px 30px",
+    padding: "15px 30px",
     fontSize: 16,
     fontFamily: "inherit",
     cursor: "pointer",
     marginTop: 16,
     boxShadow: "0 8px 20px rgba(232, 84, 126, 0.35)",
     width: "100%",
+    minHeight: 48,
+    touchAction: "manipulation",
   },
   label: {
     alignSelf: "flex-start",
@@ -329,13 +446,14 @@ const styles = {
   },
   input: {
     width: "100%",
-    padding: "12px 14px",
+    padding: "14px",
     borderRadius: 12,
     border: "1px solid #e6c9de",
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: "inherit",
     color: "#5b2a52",
     background: "#fff",
+    minHeight: 48,
   },
   foodGrid: {
     display: "grid",
@@ -353,14 +471,35 @@ const styles = {
     fontFamily: "inherit",
     fontSize: 14,
     cursor: "pointer",
+    minHeight: 48,
+    touchAction: "manipulation",
   },
   foodCardSelected: {
     border: "2px solid #e8547e",
     background: "#fff0f5",
   },
   foodEmoji: { fontSize: 26, marginBottom: 6 },
+  massageRow: {
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: 10,
+    width: "100%",
+    marginTop: 8,
+  },
+  massageCard: {
+    border: "1px solid #e6c9de",
+    borderRadius: 14,
+    padding: "18px 8px",
+    background: "#fff",
+    color: "#5b2a52",
+    fontFamily: "inherit",
+    fontSize: 14,
+    cursor: "pointer",
+    minHeight: 48,
+    touchAction: "manipulation",
+  },
   finalText: {
-    fontSize: 18,
+    fontSize: 17,
     color: "#5b2a52",
     lineHeight: 1.5,
   },
