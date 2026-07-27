@@ -4,9 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const NOTIFY_EMAIL = "adame.gilot@gmail.com";
 const HER_NAME = "Lucie";
+const PET_NAME = "mon bb";
 const SECRET_MESSAGE =
   "Depuis qu'on est ensemble, chaque jour est plus léger. Merci d'être toi, " +
-  HER_NAME +
+  PET_NAME +
   ". Je t'aime. ❤️";
 
 const FOOD_OPTIONS = [
@@ -24,6 +25,13 @@ const ACTIVITY_OPTIONS = [
   { key: "jeux", label: "Jeux", emoji: "🎮" },
   { key: "chill", label: "Chill maison", emoji: "🛋️" },
 ];
+
+const ACTIVITY_JOKES = {
+  cinema: "Mince, il ne reste plus que les places au fond... la place des amoureux 😏",
+  balade: "Attention, en cas de pluie, on devra se serrer sous le même parapluie ☔😉",
+  jeux: "Jeux... on commence par un Uno, on finit en strip-Uno ? 😏🔥",
+  chill: "Chill maison... Netflix and chill, on regarde vraiment Netflix ? 😏📺",
+};
 
 const CONFETTI_COLORS = ["#e8547e", "#c9a6e0", "#ffd166", "#ff8fab", "#b892ff"];
 
@@ -395,7 +403,7 @@ function ConfirmStep({ onNext }) {
     <div style={styles.stepBody}>
       <div style={styles.emoji}>😳</div>
       <h1 style={styles.title}>Attends... tu as vraiment dit oui ?!</h1>
-      <p style={styles.subtitle}>J'étais tellement prêt(e) pour un non 🙈</p>
+      <p style={styles.subtitle}>J'étais tellement prêt pour un non 🙈</p>
       <button style={styles.primaryButton} onClick={onNext}>
         D'accord, la suite ! →
       </button>
@@ -504,6 +512,7 @@ function ActivityStep({ activity, onPick, onNext }) {
           </button>
         ))}
       </div>
+      {activity && <p style={styles.jokeText}>{ACTIVITY_JOKES[activity]}</p>}
       <button
         style={{
           ...styles.primaryButton,
@@ -609,11 +618,13 @@ function MessageStep({ note, onChangeNote, onNext }) {
   return (
     <div style={styles.stepBody}>
       <h1 style={styles.title}>Un petit mot pour moi ?</h1>
-      <p style={styles.subtitle}>Facultatif, juste si tu veux 💭</p>
+      <p style={styles.subtitle}>
+        Facultatif... mais un mot coquin serait pas de refus 😏🔥
+      </p>
       <textarea
         value={note}
         onChange={(event) => onChangeNote(event.target.value)}
-        placeholder="Écris ici..."
+        placeholder="Dis-moi ce qui te passe par la tête..."
         style={styles.textarea}
         rows={4}
       />
@@ -672,7 +683,7 @@ function FinalStep({ dateValue, timeValue, food, activity, massage, note }) {
   return (
     <div style={styles.stepBody}>
       <ConfettiBurst />
-      <h1 style={styles.title}>Ravie que tu n'aies pas dit non, {HER_NAME} 😌</h1>
+      <h1 style={styles.title}>Ravie que tu n'aies pas dit non, {PET_NAME} 😌</h1>
       <p style={styles.finalText}>
         Sois prête {dateValue ? `le ${formatDate(dateValue)}` : ""}
         {timeValue ? ` à ${timeValue}` : ""}, je viens te chercher 🚗
@@ -752,6 +763,12 @@ const styles = {
     fontSize: 13,
     color: "#8a6b86",
     marginTop: 8,
+  },
+  jokeText: {
+    fontSize: 14,
+    fontStyle: "italic",
+    color: "#c0577f",
+    marginTop: 4,
   },
   card: {
     position: "relative",
