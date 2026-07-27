@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const NTFY_TOPIC = "adame-date-f629314e2491";
 
 const FOOD_OPTIONS = [
   { key: "pizza", label: "Pizza", emoji: "🍕" },
@@ -309,6 +311,33 @@ function MassageStep({ massage, onPick, onNext }) {
 
 function FinalStep({ dateValue, timeValue, food, massage }) {
   const foodLabel = FOOD_OPTIONS.find((option) => option.key === food);
+  const sentRef = useRef(false);
+
+  useEffect(() => {
+    if (sentRef.current) return;
+    sentRef.current = true;
+
+    const lines = [
+      "Elle a dit OUI !! 💌",
+      dateValue || timeValue
+        ? `📅 ${dateValue ? formatDate(dateValue) : ""}${timeValue ? ` à ${timeValue}` : ""}`.trim()
+        : null,
+      foodLabel ? `🍽️ ${foodLabel.label} ${foodLabel.emoji}` : null,
+      massage !== null ? `💆 Massage : ${massage ? "oui" : "non"}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+      method: "POST",
+      body: lines,
+      headers: {
+        Title: "Reponse recue",
+        Tags: "heart,sparkles",
+      },
+    }).catch(() => {});
+  }, [dateValue, timeValue, food, massage, foodLabel]);
+
   return (
     <div style={styles.stepBody}>
       <h1 style={styles.title}>Ravi(e) que tu n'aies pas dit non 😌</h1>
