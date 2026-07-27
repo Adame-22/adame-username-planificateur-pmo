@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const NTFY_TOPIC = "adame-date-f629314e2491";
+const NOTIFY_EMAIL = "adame.gilot@gmail.com";
 
 const FOOD_OPTIONS = [
   { key: "pizza", label: "Pizza", emoji: "🍕" },
@@ -317,24 +317,20 @@ function FinalStep({ dateValue, timeValue, food, massage }) {
     if (sentRef.current) return;
     sentRef.current = true;
 
-    const lines = [
-      "Elle a dit OUI !! 💌",
-      dateValue || timeValue
-        ? `📅 ${dateValue ? formatDate(dateValue) : ""}${timeValue ? ` à ${timeValue}` : ""}`.trim()
-        : null,
-      foodLabel ? `🍽️ ${foodLabel.label} ${foodLabel.emoji}` : null,
-      massage !== null ? `💆 Massage : ${massage ? "oui" : "non"}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+    fetch(`https://formsubmit.co/ajax/${NOTIFY_EMAIL}`, {
       method: "POST",
-      body: lines,
       headers: {
-        Title: "Reponse recue",
-        Tags: "heart,sparkles",
+        "Content-Type": "application/json",
+        Accept: "application/json",
       },
+      body: JSON.stringify({
+        _subject: "Elle a dit OUI ! 💌",
+        _captcha: "false",
+        Jour: dateValue ? formatDate(dateValue) : "-",
+        Heure: timeValue || "-",
+        Resto: foodLabel ? `${foodLabel.label} ${foodLabel.emoji}` : "-",
+        Massage: massage === null ? "-" : massage ? "oui" : "non",
+      }),
     }).catch(() => {});
   }, [dateValue, timeValue, food, massage, foodLabel]);
 
