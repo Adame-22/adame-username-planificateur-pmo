@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const NOTIFY_EMAIL = "adame.gilot@gmail.com";
 const HER_NAME = "Lucie";
+const SECRET_MESSAGE =
+  "Depuis qu'on est ensemble, chaque jour est plus léger. Merci d'être toi, " +
+  HER_NAME +
+  ". Je t'aime. ❤️";
 
 const FOOD_OPTIONS = [
   { key: "pizza", label: "Pizza", emoji: "🍕" },
@@ -14,7 +18,27 @@ const FOOD_OPTIONS = [
   { key: "ramen", label: "Ramen", emoji: "🍜" },
 ];
 
-const STEPS = ["ask", "confirm", "schedule", "food", "massage", "final"];
+const ACTIVITY_OPTIONS = [
+  { key: "cinema", label: "Cinéma", emoji: "🎬" },
+  { key: "balade", label: "Balade", emoji: "🚶" },
+  { key: "jeux", label: "Jeux", emoji: "🎮" },
+  { key: "chill", label: "Chill maison", emoji: "🛋️" },
+];
+
+const CONFETTI_COLORS = ["#e8547e", "#c9a6e0", "#ffd166", "#ff8fab", "#b892ff"];
+
+const STEPS = [
+  "ask",
+  "confirm",
+  "schedule",
+  "food",
+  "activity",
+  "massage",
+  "secret",
+  "message",
+  "suspense",
+  "final",
+];
 const DODGE_RADIUS = 110;
 const NO_TEXTS = ["Non 🥲", "Non ? 😬", "Peut-être pas 🙈", "Bon ok...", "...", "🙊"];
 
@@ -40,12 +64,32 @@ function formatDate(value) {
   });
 }
 
+function vibrate(pattern) {
+  if (typeof navigator !== "undefined" && navigator.vibrate) {
+    navigator.vibrate(pattern);
+  }
+}
+
+function makeConfetti(count) {
+  return Array.from({ length: count }).map((_, i) => ({
+    id: i,
+    left: Math.random() * 100,
+    duration: 2.6 + Math.random() * 1.8,
+    delay: Math.random() * 0.5,
+    rotation: 180 + Math.random() * 540,
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    size: 10 + Math.random() * 10,
+  }));
+}
+
 export default function DateProposal() {
   const [step, setStep] = useState("ask");
   const [dateValue, setDateValue] = useState("");
   const [timeValue, setTimeValue] = useState("");
   const [food, setFood] = useState(null);
+  const [activity, setActivity] = useState(null);
   const [massage, setMassage] = useState(null);
+  const [note, setNote] = useState("");
   const [bursts, setBursts] = useState([]);
   const burstIdRef = useRef(0);
 
@@ -99,6 +143,7 @@ export default function DateProposal() {
   );
 
   const stepIndex = STEPS.indexOf(step);
+  const progressPct = (stepIndex / (STEPS.length - 1)) * 100;
 
   return (
     <div
@@ -108,6 +153,9 @@ export default function DateProposal() {
     >
       <FloatingHearts />
       <div style={styles.card}>
+        <div style={styles.progressTrack}>
+          <div style={{ ...styles.progressFill, width: `${progressPct}%` }} />
+        </div>
         <StepDots current={stepIndex} total={STEPS.length} />
         <div key={step} style={styles.stepAnimation}>
           {step === "ask" && <AskStep onYes={() => setStep("confirm")} />}
@@ -127,6 +175,13 @@ export default function DateProposal() {
             <FoodStep
               food={food}
               onPick={setFood}
+              onNext={() => setStep("activity")}
+            />
+          )}
+          {step === "activity" && (
+            <ActivityStep
+              activity={activity}
+              onPick={setActivity}
               onNext={() => setStep("massage")}
             />
           )}
@@ -134,15 +189,30 @@ export default function DateProposal() {
             <MassageStep
               massage={massage}
               onPick={setMassage}
-              onNext={() => setStep("final")}
+              onNext={() => setStep("secret")}
             />
+          )}
+          {step === "secret" && (
+            <SecretStep onNext={() => setStep("message")} />
+          )}
+          {step === "message" && (
+            <MessageStep
+              note={note}
+              onChangeNote={setNote}
+              onNext={() => setStep("suspense")}
+            />
+          )}
+          {step === "suspense" && (
+            <SuspenseStep onDone={() => setStep("final")} />
           )}
           {step === "final" && (
             <FinalStep
               dateValue={dateValue}
               timeValue={timeValue}
               food={food}
+              activity={activity}
               massage={massage}
+              note={note}
             />
           )}
         </div>
@@ -189,6 +259,29 @@ function HeartBursts({ bursts, onDone }) {
   );
 }
 
+function ConfettiBurst() {
+  const [pieces] = useState(() => makeConfetti(50));
+  return (
+    <div style={styles.confettiLayer} aria-hidden="true">
+      {pieces.map((p) => (
+        <span
+          key={p.id}
+          style={{
+            ...styles.confettiPiece,
+            left: `${p.left}%`,
+            width: p.size,
+            height: p.size * 0.4,
+            background: p.color,
+            animationDuration: `${p.duration}s`,
+            animationDelay: `${p.delay}s`,
+            "--confetti-rotation": `${p.rotation}deg`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function StepDots({ current, total }) {
   if (current < 2) return null;
   return (
@@ -225,6 +318,7 @@ function AskStep({ onYes }) {
     const nextTop = Math.random() * maxTop;
     setNoPos({ top: nextTop, left: nextLeft });
     setDodgeCount((c) => c + 1);
+    vibrate(15);
   }, []);
 
   const noScale = Math.max(1 - dodgeCount * 0.07, 0.45);
@@ -257,7 +351,14 @@ function AskStep({ onYes }) {
       <div style={styles.emoji}>💌</div>
       <h1 style={styles.title}>{HER_NAME}, veux-tu venir en date avec moi ?</h1>
       <div style={styles.buttonRow}>
-        <button className="yes-button" style={styles.yesButton} onClick={onYes}>
+        <button
+          className="yes-button"
+          style={styles.yesButton}
+          onClick={() => {
+            vibrate(30);
+            onYes();
+          }}
+        >
           Oui ♥
         </button>
       </div>
@@ -382,6 +483,42 @@ function FoodStep({ food, onPick, onNext }) {
   );
 }
 
+function ActivityStep({ activity, onPick, onNext }) {
+  return (
+    <div style={styles.stepBody}>
+      <h1 style={styles.title}>Et après manger, on fait quoi ?</h1>
+      <p style={styles.subtitle}>Choisis la suite du programme</p>
+      <div style={styles.foodGrid}>
+        {ACTIVITY_OPTIONS.map((option) => (
+          <button
+            key={option.key}
+            type="button"
+            style={{
+              ...styles.foodCard,
+              ...(activity === option.key ? styles.foodCardSelected : {}),
+            }}
+            onClick={() => onPick(option.key)}
+          >
+            <div style={styles.foodEmoji}>{option.emoji}</div>
+            <div>{option.label}</div>
+          </button>
+        ))}
+      </div>
+      <button
+        style={{
+          ...styles.primaryButton,
+          opacity: activity ? 1 : 0.5,
+          cursor: activity ? "pointer" : "not-allowed",
+        }}
+        disabled={!activity}
+        onClick={onNext}
+      >
+        Suite →
+      </button>
+    </div>
+  );
+}
+
 function MassageStep({ massage, onPick, onNext }) {
   return (
     <div style={styles.stepBody}>
@@ -429,8 +566,84 @@ function MassageStep({ massage, onPick, onNext }) {
   );
 }
 
-function FinalStep({ dateValue, timeValue, food, massage }) {
+function SecretStep({ onNext }) {
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div style={styles.stepBody}>
+      <h1 style={styles.title}>Un petit secret pour toi 🤫</h1>
+      {!revealed && (
+        <button
+          type="button"
+          style={styles.secretCard}
+          onClick={() => {
+            vibrate(20);
+            setRevealed(true);
+          }}
+        >
+          <div style={styles.emoji}>💌</div>
+          <div style={styles.subtitle}>Touche pour révéler</div>
+        </button>
+      )}
+      {revealed && (
+        <div style={styles.secretRevealed}>
+          <p style={styles.finalText}>{SECRET_MESSAGE}</p>
+        </div>
+      )}
+      <button
+        style={{
+          ...styles.primaryButton,
+          opacity: revealed ? 1 : 0.5,
+          cursor: revealed ? "pointer" : "not-allowed",
+        }}
+        disabled={!revealed}
+        onClick={onNext}
+      >
+        Continuer
+      </button>
+    </div>
+  );
+}
+
+function MessageStep({ note, onChangeNote, onNext }) {
+  return (
+    <div style={styles.stepBody}>
+      <h1 style={styles.title}>Un petit mot pour moi ?</h1>
+      <p style={styles.subtitle}>Facultatif, juste si tu veux 💭</p>
+      <textarea
+        value={note}
+        onChange={(event) => onChangeNote(event.target.value)}
+        placeholder="Écris ici..."
+        style={styles.textarea}
+        rows={4}
+      />
+      <button style={styles.primaryButton} onClick={onNext}>
+        Continuer
+      </button>
+    </div>
+  );
+}
+
+function SuspenseStep({ onDone }) {
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+
+  useEffect(() => {
+    const timer = setTimeout(() => onDoneRef.current(), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div style={styles.stepBody}>
+      <div style={styles.suspenseHeart}>💗</div>
+      <h1 style={styles.title}>Un instant... je prépare la surprise ✨</h1>
+    </div>
+  );
+}
+
+function FinalStep({ dateValue, timeValue, food, activity, massage, note }) {
   const foodLabel = FOOD_OPTIONS.find((option) => option.key === food);
+  const activityLabel = ACTIVITY_OPTIONS.find((option) => option.key === activity);
   const sentRef = useRef(false);
 
   useEffect(() => {
@@ -449,19 +662,27 @@ function FinalStep({ dateValue, timeValue, food, massage }) {
         Jour: dateValue ? formatDate(dateValue) : "-",
         Heure: timeValue || "-",
         Resto: foodLabel ? `${foodLabel.label} ${foodLabel.emoji}` : "-",
+        Activite: activityLabel ? `${activityLabel.label} ${activityLabel.emoji}` : "-",
         Massage: massage === null ? "-" : massage ? "oui" : "non",
+        "Son petit mot": note || "-",
       }),
     }).catch(() => {});
-  }, [dateValue, timeValue, food, massage, foodLabel]);
+  }, [dateValue, timeValue, food, activity, massage, note, foodLabel, activityLabel]);
 
   return (
     <div style={styles.stepBody}>
+      <ConfettiBurst />
       <h1 style={styles.title}>Ravie que tu n'aies pas dit non, {HER_NAME} 😌</h1>
       <p style={styles.finalText}>
         Sois prête {dateValue ? `le ${formatDate(dateValue)}` : ""}
         {timeValue ? ` à ${timeValue}` : ""}, je viens te chercher 🚗
         {foodLabel ? ` direction ${foodLabel.label.toLowerCase()} ${foodLabel.emoji}` : ""}
       </p>
+      {activityLabel && (
+        <p style={styles.finalText}>
+          Ensuite : {activityLabel.label.toLowerCase()} {activityLabel.emoji}
+        </p>
+      )}
       {massage && (
         <p style={styles.finalText}>
           Et pour finir la soirée... un massage rien que pour toi 💆✨
@@ -512,6 +733,21 @@ const styles = {
     fontSize: 22,
     animation: "heartBurst 0.9s ease-out forwards",
   },
+  confettiLayer: {
+    position: "fixed",
+    inset: 0,
+    overflow: "hidden",
+    pointerEvents: "none",
+    zIndex: 60,
+  },
+  confettiPiece: {
+    position: "absolute",
+    top: "-5%",
+    borderRadius: 2,
+    animationName: "confettiFall",
+    animationTimingFunction: "ease-in",
+    animationFillMode: "forwards",
+  },
   dodgeCounter: {
     fontSize: 13,
     color: "#8a6b86",
@@ -527,6 +763,19 @@ const styles = {
     boxShadow: "0 20px 60px rgba(120, 60, 120, 0.25)",
     padding: "32px 24px",
     overflow: "hidden",
+  },
+  progressTrack: {
+    height: 4,
+    borderRadius: 999,
+    background: "#f1dfec",
+    overflow: "hidden",
+    marginBottom: 14,
+  },
+  progressFill: {
+    height: "100%",
+    background: "#e8547e",
+    borderRadius: 999,
+    transition: "width 0.4s ease",
   },
   dotsRow: {
     display: "flex",
@@ -548,6 +797,7 @@ const styles = {
     background: "#f0a8c0",
   },
   stepAnimation: {
+    position: "relative",
     animation: "stepIn 0.35s ease-out",
   },
   stepBody: {
@@ -634,6 +884,17 @@ const styles = {
     background: "#fff",
     minHeight: 48,
   },
+  textarea: {
+    width: "100%",
+    padding: "14px",
+    borderRadius: 12,
+    border: "1px solid #e6c9de",
+    fontSize: 16,
+    fontFamily: "inherit",
+    color: "#5b2a52",
+    background: "#fff",
+    resize: "vertical",
+  },
   foodGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(3, 1fr)",
@@ -676,6 +937,31 @@ const styles = {
     cursor: "pointer",
     minHeight: 48,
     touchAction: "manipulation",
+  },
+  secretCard: {
+    width: "100%",
+    border: "2px dashed #e6c9de",
+    borderRadius: 16,
+    padding: "28px 16px",
+    background: "#fff",
+    fontFamily: "inherit",
+    cursor: "pointer",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 8,
+  },
+  secretRevealed: {
+    width: "100%",
+    border: "1px solid #e6c9de",
+    borderRadius: 16,
+    padding: "24px 18px",
+    background: "#fff0f5",
+    animation: "stepIn 0.4s ease-out",
+  },
+  suspenseHeart: {
+    fontSize: 48,
+    animation: "pulseYes 1s ease-in-out infinite",
   },
   finalText: {
     fontSize: 17,
