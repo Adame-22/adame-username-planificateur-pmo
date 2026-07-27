@@ -160,7 +160,7 @@ export default function DateProposal() {
       onPointerDown={handlePointerDown}
     >
       <FloatingHearts />
-      <div style={styles.card}>
+      <div className="card-glass" style={styles.card}>
         <div style={styles.progressTrack}>
           <div style={{ ...styles.progressFill, width: `${progressPct}%` }} />
         </div>
@@ -404,7 +404,7 @@ function ConfirmStep({ onNext }) {
       <div style={styles.emoji}>😳</div>
       <h1 style={styles.title}>Attends... tu as vraiment dit oui ?!</h1>
       <p style={styles.subtitle}>J'étais tellement prêt pour un non 🙈</p>
-      <button style={styles.primaryButton} onClick={onNext}>
+      <button className="tap-bounce" style={styles.primaryButton} onClick={onNext}>
         D'accord, la suite ! →
       </button>
     </div>
@@ -441,6 +441,7 @@ function ScheduleStep({ dateValue, timeValue, onChangeDate, onChangeTime, onNext
       </select>
 
       <button
+        className="tap-bounce"
         style={{
           ...styles.primaryButton,
           opacity: canContinue ? 1 : 0.5,
@@ -465,6 +466,7 @@ function FoodStep({ food, onPick, onNext }) {
           <button
             key={option.key}
             type="button"
+            className="choice-card"
             style={{
               ...styles.foodCard,
               ...(food === option.key ? styles.foodCardSelected : {}),
@@ -477,6 +479,7 @@ function FoodStep({ food, onPick, onNext }) {
         ))}
       </div>
       <button
+        className="tap-bounce"
         style={{
           ...styles.primaryButton,
           opacity: food ? 1 : 0.5,
@@ -501,6 +504,7 @@ function ActivityStep({ activity, onPick, onNext }) {
           <button
             key={option.key}
             type="button"
+            className="choice-card"
             style={{
               ...styles.foodCard,
               ...(activity === option.key ? styles.foodCardSelected : {}),
@@ -514,6 +518,7 @@ function ActivityStep({ activity, onPick, onNext }) {
       </div>
       {activity && <p style={styles.jokeText}>{ACTIVITY_JOKES[activity]}</p>}
       <button
+        className="tap-bounce"
         style={{
           ...styles.primaryButton,
           opacity: activity ? 1 : 0.5,
@@ -539,6 +544,7 @@ function MassageStep({ massage, onPick, onNext }) {
       <div style={styles.massageRow}>
         <button
           type="button"
+          className="choice-card"
           style={{
             ...styles.massageCard,
             ...(massage === true ? styles.foodCardSelected : {}),
@@ -550,6 +556,7 @@ function MassageStep({ massage, onPick, onNext }) {
         </button>
         <button
           type="button"
+          className="choice-card"
           style={{
             ...styles.massageCard,
             ...(massage === false ? styles.foodCardSelected : {}),
@@ -561,6 +568,7 @@ function MassageStep({ massage, onPick, onNext }) {
         </button>
       </div>
       <button
+        className="tap-bounce"
         style={{
           ...styles.primaryButton,
           opacity: massage !== null ? 1 : 0.5,
@@ -584,6 +592,7 @@ function SecretStep({ onNext }) {
       {!revealed && (
         <button
           type="button"
+          className="tap-bounce"
           style={styles.secretCard}
           onClick={() => {
             vibrate(20);
@@ -600,6 +609,7 @@ function SecretStep({ onNext }) {
         </div>
       )}
       <button
+        className="tap-bounce"
         style={{
           ...styles.primaryButton,
           opacity: revealed ? 1 : 0.5,
@@ -628,7 +638,7 @@ function MessageStep({ note, onChangeNote, onNext }) {
         style={styles.textarea}
         rows={4}
       />
-      <button style={styles.primaryButton} onClick={onNext}>
+      <button className="tap-bounce" style={styles.primaryButton} onClick={onNext}>
         Continuer
       </button>
     </div>
@@ -712,10 +722,9 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    padding: "24px 16px",
-    background:
-      "linear-gradient(160deg, #ffe1ee 0%, #f3d6ff 50%, #dcd6ff 100%)",
-    fontFamily: "Georgia, 'Times New Roman', serif",
+    padding:
+      "max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))",
+    fontFamily: "var(--font-body, sans-serif)",
     overflow: "hidden",
   },
   petalLayer: {
@@ -775,7 +784,6 @@ const styles = {
     zIndex: 1,
     width: "100%",
     maxWidth: 440,
-    background: "rgba(255,255,255,0.92)",
     borderRadius: 24,
     boxShadow: "0 20px 60px rgba(120, 60, 120, 0.25)",
     padding: "32px 24px",
@@ -828,6 +836,7 @@ const styles = {
   },
   emoji: { fontSize: 42 },
   title: {
+    fontFamily: "var(--font-title, serif)",
     fontSize: 24,
     color: "#5b2a52",
     margin: "0 0 4px",

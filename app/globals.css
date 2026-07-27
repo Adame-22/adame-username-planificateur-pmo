@@ -14,6 +14,50 @@ select {
   -webkit-appearance: none;
 }
 
+@keyframes bgShift {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+.page-root {
+  background: linear-gradient(
+    160deg,
+    #ffe1ee 0%,
+    #f3d6ff 50%,
+    #dcd6ff 100%
+  );
+  background-size: 200% 200%;
+  animation: bgShift 18s ease-in-out infinite;
+}
+
+.card-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.choice-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.choice-card:hover {
+  box-shadow: 0 6px 16px rgba(120, 60, 120, 0.15);
+}
+
+.choice-card:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 6px rgba(120, 60, 120, 0.12);
+}
+
+.tap-bounce:active {
+  transform: scale(0.92);
+}
+
 @keyframes pulseYes {
   0%,
   100% {
