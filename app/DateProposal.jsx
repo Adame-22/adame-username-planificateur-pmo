@@ -15,6 +15,18 @@ const FOOD_OPTIONS = [
 
 const STEPS = ["ask", "confirm", "schedule", "food", "massage", "final"];
 const DODGE_RADIUS = 110;
+const NO_TEXTS = ["Non 🥲", "Non ? 😬", "Peut-être pas 🙈", "Bon ok...", "...", "🙊"];
+
+const PETALS = [
+  { left: 5, duration: 14, delay: 0, emoji: "🌸", size: 16 },
+  { left: 18, duration: 17, delay: 2, emoji: "💗", size: 14 },
+  { left: 30, duration: 12, delay: 4, emoji: "🌸", size: 20 },
+  { left: 45, duration: 16, delay: 1, emoji: "💗", size: 15 },
+  { left: 58, duration: 13, delay: 5, emoji: "🌸", size: 18 },
+  { left: 70, duration: 18, delay: 3, emoji: "💗", size: 16 },
+  { left: 83, duration: 15, delay: 6, emoji: "🌸", size: 14 },
+  { left: 92, duration: 19, delay: 2.5, emoji: "💗", size: 20 },
+];
 
 function formatDate(value) {
   if (!value) return "";
@@ -33,11 +45,67 @@ export default function DateProposal() {
   const [timeValue, setTimeValue] = useState("");
   const [food, setFood] = useState(null);
   const [massage, setMassage] = useState(null);
+  const [bursts, setBursts] = useState([]);
+  const burstIdRef = useRef(0);
+
+  const spawnHearts = useCallback((x, y, count = 1) => {
+    const created = Array.from({ length: count }).map(() => {
+      burstIdRef.current += 1;
+      return {
+        id: burstIdRef.current,
+        x: x + (Math.random() - 0.5) * 40,
+        y: y + (Math.random() - 0.5) * 20,
+        emoji: Math.random() > 0.5 ? "💗" : "💖",
+      };
+    });
+    setBursts((prev) => [...prev, ...created]);
+  }, []);
+
+  const removeBurst = useCallback((id) => {
+    setBursts((prev) => prev.filter((b) => b.id !== id));
+  }, []);
+
+  useEffect(() => {
+    const original = document.title;
+    const handleVisibility = () => {
+      document.title = document.hidden ? "Reviens 🥺" : original;
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  useEffect(() => {
+    let buffer = "";
+    const handleKeyDown = (event) => {
+      const tag = event.target && event.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (event.key.length !== 1) return;
+      buffer = (buffer + event.key.toLowerCase()).slice(-10);
+      if (buffer.includes("non")) {
+        spawnHearts(window.innerWidth / 2, window.innerHeight / 2, 16);
+        buffer = "";
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [spawnHearts]);
+
+  const handlePointerDown = useCallback(
+    (event) => {
+      spawnHearts(event.clientX, event.clientY, 1);
+    },
+    [spawnHearts]
+  );
 
   const stepIndex = STEPS.indexOf(step);
 
   return (
-    <div style={styles.page}>
+    <div
+      className="page-root"
+      style={styles.page}
+      onPointerDown={handlePointerDown}
+    >
+      <FloatingHearts />
       <div style={styles.card}>
         <StepDots current={stepIndex} total={STEPS.length} />
         <div key={step} style={styles.stepAnimation}>
@@ -78,6 +146,44 @@ export default function DateProposal() {
           )}
         </div>
       </div>
+      <HeartBursts bursts={bursts} onDone={removeBurst} />
+    </div>
+  );
+}
+
+function FloatingHearts() {
+  return (
+    <div style={styles.petalLayer} aria-hidden="true">
+      {PETALS.map((p, i) => (
+        <span
+          key={i}
+          style={{
+            ...styles.petal,
+            left: `${p.left}%`,
+            fontSize: p.size,
+            animationDuration: `${p.duration}s`,
+            animationDelay: `${p.delay}s`,
+          }}
+        >
+          {p.emoji}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function HeartBursts({ bursts, onDone }) {
+  return (
+    <div style={styles.burstLayer} aria-hidden="true">
+      {bursts.map((b) => (
+        <span
+          key={b.id}
+          style={{ ...styles.burstHeart, left: b.x, top: b.y }}
+          onAnimationEnd={() => onDone(b.id)}
+        >
+          {b.emoji}
+        </span>
+      ))}
     </div>
   );
 }
@@ -104,6 +210,7 @@ function AskStep({ onYes }) {
   const containerRef = useRef(null);
   const noRef = useRef(null);
   const [noPos, setNoPos] = useState({ top: 220, left: 190 });
+  const [dodgeCount, setDodgeCount] = useState(0);
 
   const dodge = useCallback(() => {
     const container = containerRef.current;
@@ -116,7 +223,11 @@ function AskStep({ onYes }) {
     const nextLeft = Math.random() * maxLeft;
     const nextTop = Math.random() * maxTop;
     setNoPos({ top: nextTop, left: nextLeft });
+    setDodgeCount((c) => c + 1);
   }, []);
+
+  const noScale = Math.max(1 - dodgeCount * 0.07, 0.45);
+  const noText = NO_TEXTS[Math.min(dodgeCount, NO_TEXTS.length - 1)];
 
   const handleMouseMove = useCallback(
     (event) => {
@@ -145,14 +256,19 @@ function AskStep({ onYes }) {
       <div style={styles.emoji}>💌</div>
       <h1 style={styles.title}>Veux-tu venir en date avec moi ?</h1>
       <div style={styles.buttonRow}>
-        <button style={styles.yesButton} onClick={onYes}>
+        <button className="yes-button" style={styles.yesButton} onClick={onYes}>
           Oui ♥
         </button>
       </div>
       <button
         ref={noRef}
         type="button"
-        style={{ ...styles.noButton, top: noPos.top, left: noPos.left }}
+        style={{
+          ...styles.noButton,
+          top: noPos.top,
+          left: noPos.left,
+          transform: `scale(${noScale})`,
+        }}
         onMouseEnter={dodge}
         onTouchStart={(event) => {
           event.preventDefault();
@@ -163,8 +279,11 @@ function AskStep({ onYes }) {
           dodge();
         }}
       >
-        Non 🥲
+        {noText}
       </button>
+      {dodgeCount > 2 && (
+        <p style={styles.dodgeCounter}>Tentatives de fuite : {dodgeCount} 😏</p>
+      )}
     </div>
   );
 }
@@ -355,6 +474,7 @@ function FinalStep({ dateValue, timeValue, food, massage }) {
 
 const styles = {
   page: {
+    position: "relative",
     minHeight: "100dvh",
     display: "flex",
     alignItems: "center",
@@ -363,9 +483,42 @@ const styles = {
     background:
       "linear-gradient(160deg, #ffe1ee 0%, #f3d6ff 50%, #dcd6ff 100%)",
     fontFamily: "Georgia, 'Times New Roman', serif",
+    overflow: "hidden",
+  },
+  petalLayer: {
+    position: "fixed",
+    inset: 0,
+    overflow: "hidden",
+    pointerEvents: "none",
+    zIndex: 0,
+  },
+  petal: {
+    position: "absolute",
+    top: 0,
+    animationName: "floatPetal",
+    animationTimingFunction: "linear",
+    animationIterationCount: "infinite",
+  },
+  burstLayer: {
+    position: "fixed",
+    inset: 0,
+    overflow: "hidden",
+    pointerEvents: "none",
+    zIndex: 50,
+  },
+  burstHeart: {
+    position: "absolute",
+    fontSize: 22,
+    animation: "heartBurst 0.9s ease-out forwards",
+  },
+  dodgeCounter: {
+    fontSize: 13,
+    color: "#8a6b86",
+    marginTop: 8,
   },
   card: {
     position: "relative",
+    zIndex: 1,
     width: "100%",
     maxWidth: 440,
     background: "rgba(255,255,255,0.92)",
