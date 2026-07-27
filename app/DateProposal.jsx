@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const NOTIFY_EMAIL = "adame.gilot@gmail.com";
+const HER_NAME = "Lucie";
 
 const FOOD_OPTIONS = [
   { key: "pizza", label: "Pizza", emoji: "🍕" },
@@ -254,7 +255,7 @@ function AskStep({ onYes }) {
       onMouseMove={handleMouseMove}
     >
       <div style={styles.emoji}>💌</div>
-      <h1 style={styles.title}>Veux-tu venir en date avec moi ?</h1>
+      <h1 style={styles.title}>{HER_NAME}, veux-tu venir en date avec moi ?</h1>
       <div style={styles.buttonRow}>
         <button className="yes-button" style={styles.yesButton} onClick={onYes}>
           Oui ♥
@@ -455,9 +456,9 @@ function FinalStep({ dateValue, timeValue, food, massage }) {
 
   return (
     <div style={styles.stepBody}>
-      <h1 style={styles.title}>Ravi(e) que tu n'aies pas dit non 😌</h1>
+      <h1 style={styles.title}>Ravie que tu n'aies pas dit non, {HER_NAME} 😌</h1>
       <p style={styles.finalText}>
-        Sois prêt(e) {dateValue ? `le ${formatDate(dateValue)}` : ""}
+        Sois prête {dateValue ? `le ${formatDate(dateValue)}` : ""}
         {timeValue ? ` à ${timeValue}` : ""}, je viens te chercher 🚗
         {foodLabel ? ` direction ${foodLabel.label.toLowerCase()} ${foodLabel.emoji}` : ""}
       </p>
