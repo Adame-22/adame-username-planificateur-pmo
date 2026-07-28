@@ -49,6 +49,8 @@ const STEPS = [
 ];
 const DODGE_RADIUS = 110;
 const NO_TEXTS = ["Non 🥲", "Non ? 😬", "Peut-être pas 🙈", "Bon ok...", "...", "🙊"];
+const STORAGE_KEY = "dateProposalState";
+const SENT_KEY = "dateProposalEmailSent";
 
 const PETALS = [
   { left: 5, duration: 14, delay: 0, emoji: "🌸", size: 16 },
@@ -70,6 +72,12 @@ function formatDate(value) {
     day: "numeric",
     month: "long",
   });
+}
+
+function todayISO() {
+  const now = new Date();
+  const off = now.getTimezoneOffset();
+  return new Date(now.getTime() - off * 60000).toISOString().slice(0, 10);
 }
 
 function vibrate(pattern) {
@@ -99,7 +107,43 @@ export default function DateProposal() {
   const [massage, setMassage] = useState(null);
   const [note, setNote] = useState("");
   const [bursts, setBursts] = useState([]);
+  const [hydrated, setHydrated] = useState(false);
   const burstIdRef = useRef(0);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) {
+        if (saved.step) setStep(saved.step);
+        if (saved.dateValue) setDateValue(saved.dateValue);
+        if (saved.timeValue) setTimeValue(saved.timeValue);
+        if (saved.food) setFood(saved.food);
+        if (saved.activity) setActivity(saved.activity);
+        if (typeof saved.massage === "boolean") setMassage(saved.massage);
+        if (saved.note) setNote(saved.note);
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ step, dateValue, timeValue, food, activity, massage, note })
+      );
+    } catch {
+      // ignore storage errors (e.g. private browsing)
+    }
+  }, [hydrated, step, dateValue, timeValue, food, activity, massage, note]);
+
+  const goBack = () => {
+    const prevIndex = STEPS.indexOf(step) - 1;
+    if (prevIndex >= 0) setStep(STEPS[prevIndex]);
+  };
 
   const spawnHearts = useCallback((x, y, count = 1) => {
     const created = Array.from({ length: count }).map(() => {
@@ -177,6 +221,7 @@ export default function DateProposal() {
               onChangeDate={setDateValue}
               onChangeTime={setTimeValue}
               onNext={() => setStep("food")}
+              onBack={goBack}
             />
           )}
           {step === "food" && (
@@ -184,6 +229,7 @@ export default function DateProposal() {
               food={food}
               onPick={setFood}
               onNext={() => setStep("activity")}
+              onBack={goBack}
             />
           )}
           {step === "activity" && (
@@ -191,6 +237,7 @@ export default function DateProposal() {
               activity={activity}
               onPick={setActivity}
               onNext={() => setStep("massage")}
+              onBack={goBack}
             />
           )}
           {step === "massage" && (
@@ -198,16 +245,18 @@ export default function DateProposal() {
               massage={massage}
               onPick={setMassage}
               onNext={() => setStep("secret")}
+              onBack={goBack}
             />
           )}
           {step === "secret" && (
-            <SecretStep onNext={() => setStep("message")} />
+            <SecretStep onNext={() => setStep("message")} onBack={goBack} />
           )}
           {step === "message" && (
             <MessageStep
               note={note}
               onChangeNote={setNote}
               onNext={() => setStep("suspense")}
+              onBack={goBack}
             />
           )}
           {step === "suspense" && (
@@ -287,6 +336,14 @@ function ConfettiBurst() {
         />
       ))}
     </div>
+  );
+}
+
+function BackLink({ onBack }) {
+  return (
+    <button type="button" style={styles.backLink} onClick={onBack}>
+      ← Retour
+    </button>
   );
 }
 
@@ -411,10 +468,11 @@ function ConfirmStep({ onNext }) {
   );
 }
 
-function ScheduleStep({ dateValue, timeValue, onChangeDate, onChangeTime, onNext }) {
+function ScheduleStep({ dateValue, timeValue, onChangeDate, onChangeTime, onNext, onBack }) {
   const canContinue = Boolean(dateValue && timeValue);
   return (
     <div style={styles.stepBody}>
+      <BackLink onBack={onBack} />
       <div style={styles.emoji}>📅</div>
       <h1 style={styles.title}>Alors... tu es libre quand ?</h1>
 
@@ -422,6 +480,7 @@ function ScheduleStep({ dateValue, timeValue, onChangeDate, onChangeTime, onNext
       <input
         type="date"
         value={dateValue}
+        min={todayISO()}
         onChange={(event) => onChangeDate(event.target.value)}
         style={styles.input}
       />
@@ -456,9 +515,10 @@ function ScheduleStep({ dateValue, timeValue, onChangeDate, onChangeTime, onNext
   );
 }
 
-function FoodStep({ food, onPick, onNext }) {
+function FoodStep({ food, onPick, onNext, onBack }) {
   return (
     <div style={styles.stepBody}>
+      <BackLink onBack={onBack} />
       <h1 style={styles.title}>On mange quoi ? 🍽️✨</h1>
       <p style={styles.subtitle}>Choisis l'ambiance</p>
       <div style={styles.foodGrid}>
@@ -494,9 +554,10 @@ function FoodStep({ food, onPick, onNext }) {
   );
 }
 
-function ActivityStep({ activity, onPick, onNext }) {
+function ActivityStep({ activity, onPick, onNext, onBack }) {
   return (
     <div style={styles.stepBody}>
+      <BackLink onBack={onBack} />
       <h1 style={styles.title}>Et après manger, on fait quoi ?</h1>
       <p style={styles.subtitle}>Choisis la suite du programme</p>
       <div style={styles.foodGrid}>
@@ -533,9 +594,10 @@ function ActivityStep({ activity, onPick, onNext }) {
   );
 }
 
-function MassageStep({ massage, onPick, onNext }) {
+function MassageStep({ massage, onPick, onNext, onBack }) {
   return (
     <div style={styles.stepBody}>
+      <BackLink onBack={onBack} />
       <div style={styles.emoji}>💆</div>
       <h1 style={styles.title}>Et pour finir la soirée en beauté ?</h1>
       <p style={styles.subtitle}>
@@ -583,11 +645,12 @@ function MassageStep({ massage, onPick, onNext }) {
   );
 }
 
-function SecretStep({ onNext }) {
+function SecretStep({ onNext, onBack }) {
   const [revealed, setRevealed] = useState(false);
 
   return (
     <div style={styles.stepBody}>
+      <BackLink onBack={onBack} />
       <h1 style={styles.title}>Un petit secret pour toi 🤫</h1>
       {!revealed && (
         <button
@@ -624,9 +687,10 @@ function SecretStep({ onNext }) {
   );
 }
 
-function MessageStep({ note, onChangeNote, onNext }) {
+function MessageStep({ note, onChangeNote, onNext, onBack }) {
   return (
     <div style={styles.stepBody}>
+      <BackLink onBack={onBack} />
       <h1 style={styles.title}>Un petit mot pour moi ?</h1>
       <p style={styles.subtitle}>
         Facultatif... mais un mot coquin serait pas de refus 😏🔥
@@ -670,6 +734,11 @@ function FinalStep({ dateValue, timeValue, food, activity, massage, note }) {
   useEffect(() => {
     if (sentRef.current) return;
     sentRef.current = true;
+    try {
+      if (localStorage.getItem(SENT_KEY)) return;
+    } catch {
+      // if storage is unavailable, fall through and try to send anyway
+    }
 
     fetch(`https://formsubmit.co/ajax/${NOTIFY_EMAIL}`, {
       method: "POST",
@@ -687,7 +756,15 @@ function FinalStep({ dateValue, timeValue, food, activity, massage, note }) {
         Massage: massage === null ? "-" : massage ? "oui" : "non",
         "Son petit mot": note || "-",
       }),
-    }).catch(() => {});
+    })
+      .then(() => {
+        try {
+          localStorage.setItem(SENT_KEY, "1");
+        } catch {
+          // ignore
+        }
+      })
+      .catch(() => {});
   }, [dateValue, timeValue, food, activity, massage, note, foodLabel, activityLabel]);
 
   return (
@@ -770,7 +847,7 @@ const styles = {
   },
   dodgeCounter: {
     fontSize: 13,
-    color: "#8a6b86",
+    color: "#7a5877",
     marginTop: 8,
   },
   jokeText: {
@@ -834,6 +911,19 @@ const styles = {
     textAlign: "center",
     gap: 14,
   },
+  backLink: {
+    position: "absolute",
+    top: -8,
+    left: -8,
+    background: "none",
+    border: "none",
+    color: "#7a5877",
+    fontFamily: "inherit",
+    fontSize: 14,
+    cursor: "pointer",
+    padding: 8,
+    minHeight: 44,
+  },
   emoji: { fontSize: 42 },
   title: {
     fontFamily: "var(--font-title, serif)",
@@ -844,7 +934,7 @@ const styles = {
   },
   subtitle: {
     fontSize: 15,
-    color: "#8a6b86",
+    color: "#7a5877",
     margin: 0,
   },
   buttonRow: {
@@ -896,7 +986,7 @@ const styles = {
   label: {
     alignSelf: "flex-start",
     fontSize: 14,
-    color: "#8a6b86",
+    color: "#7a5877",
     marginTop: 6,
   },
   input: {
@@ -997,7 +1087,7 @@ const styles = {
   ps: {
     fontSize: 14,
     fontStyle: "italic",
-    color: "#8a6b86",
+    color: "#7a5877",
   },
   hearts: {
     fontSize: 22,
