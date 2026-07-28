@@ -145,6 +145,22 @@ export default function DateProposal() {
     if (prevIndex >= 0) setStep(STEPS[prevIndex]);
   };
 
+  const restart = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(SENT_KEY);
+    } catch {
+      // ignore
+    }
+    setStep("ask");
+    setDateValue("");
+    setTimeValue("");
+    setFood(null);
+    setActivity(null);
+    setMassage(null);
+    setNote("");
+  };
+
   const spawnHearts = useCallback((x, y, count = 1) => {
     const created = Array.from({ length: count }).map(() => {
       burstIdRef.current += 1;
@@ -274,6 +290,11 @@ export default function DateProposal() {
           )}
         </div>
       </div>
+      {stepIndex > 0 && (
+        <button type="button" style={styles.restartLink} onClick={restart}>
+          ↺ Recommencer
+        </button>
+      )}
       <HeartBursts bursts={bursts} onDone={removeBurst} />
     </div>
   );
@@ -923,6 +944,20 @@ const styles = {
     cursor: "pointer",
     padding: 8,
     minHeight: 44,
+  },
+  restartLink: {
+    position: "relative",
+    zIndex: 1,
+    marginTop: 14,
+    background: "none",
+    border: "none",
+    color: "#7a5877",
+    fontFamily: "inherit",
+    fontSize: 13,
+    cursor: "pointer",
+    padding: 8,
+    minHeight: 44,
+    opacity: 0.7,
   },
   emoji: { fontSize: 42 },
   title: {
