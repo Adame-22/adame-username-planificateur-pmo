@@ -823,7 +823,7 @@ const styles = {
     padding:
       "max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))",
     fontFamily: "var(--font-body, sans-serif)",
-    overflow: "hidden",
+    overflowX: "hidden",
   },
   petalLayer: {
     position: "fixed",
@@ -948,7 +948,7 @@ const styles = {
   restartLink: {
     position: "fixed",
     zIndex: 2,
-    bottom: "max(10px, env(safe-area-inset-bottom))",
+    top: "max(10px, env(safe-area-inset-top))",
     right: "max(10px, env(safe-area-inset-right))",
     background: "none",
     border: "none",
