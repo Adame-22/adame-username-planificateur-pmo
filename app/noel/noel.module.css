@@ -185,6 +185,79 @@
   animation: none;
 }
 
+/* Elle chante, les yeux fermés. */
+.mood_sing .eyes {
+  animation: none;
+  transform: scaleY(0.12);
+}
+
+.mood_sing .smile {
+  opacity: 0;
+}
+
+.mood_sing .mouthOpen {
+  opacity: 1;
+  animation: talk 0.34s ease-in-out infinite alternate;
+}
+
+.mood_sing .mascotBody {
+  animation: sway 1.36s ease-in-out infinite;
+}
+
+.mood_sing .armL {
+  transform: rotate(40deg);
+}
+
+.mood_sing .armR {
+  transform: rotate(-40deg);
+}
+
+/* Elle s'est endormie toute seule. */
+.mood_sleep .eyes {
+  animation: none;
+  transform: scaleY(0.08);
+}
+
+.mood_sleep .mascotBody {
+  animation: snooze 1.4s ease-in-out infinite;
+}
+
+.mood_sleep .mascotShadow {
+  animation: none;
+}
+
+@keyframes snooze {
+  0%,
+  100% {
+    transform: rotate(11deg) scale(1, 0.96);
+  }
+  50% {
+    transform: rotate(11deg) scale(1.03, 1.02);
+  }
+}
+
+/* Elle se protège avant l'explosion. */
+.mood_brace .eyes {
+  animation: none;
+  transform: scaleY(0.1);
+}
+
+.mood_brace .smile {
+  transform: scaleY(0.08);
+}
+
+.mood_brace .mascotBody {
+  animation: shiver 0.12s linear infinite;
+}
+
+.mood_brace .armL {
+  transform: rotate(62deg);
+}
+
+.mood_brace .armR {
+  transform: rotate(-62deg);
+}
+
 .mood_cool .mascotBody {
   animation: sway 1.2s ease-in-out infinite;
 }
@@ -539,6 +612,95 @@
   }
 }
 
+/* Notes de la berceuse. */
+.notes {
+  position: absolute;
+  left: 58px;
+  top: 22px;
+  z-index: 2;
+}
+
+.notes svg {
+  position: absolute;
+  width: 19px;
+  color: var(--gold);
+  opacity: 0;
+  animation: noteUp 1.7s ease-out calc(var(--i) * 0.42s) infinite;
+  --x: calc((var(--i) - 1.5) * 26px);
+}
+
+.notes svg:nth-child(even) {
+  color: var(--cream);
+}
+
+@keyframes noteUp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(-12deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), -78px) scale(1.15) rotate(14deg);
+  }
+}
+
+/* Ronflements. */
+.zzz {
+  position: absolute;
+  left: 84px;
+  top: 14px;
+  z-index: 2;
+}
+
+.zzz i {
+  position: absolute;
+  font-style: normal;
+  font-weight: 900;
+  font-size: calc(17px + var(--i) * 6px);
+  color: var(--cream);
+  opacity: 0;
+  animation: zUp 1.4s ease-out calc(var(--i) * 0.4s) infinite;
+}
+
+@keyframes zUp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(14px + var(--i) * 12px), calc(-34px - var(--i) * 12px)) scale(1.1) rotate(-12deg);
+  }
+}
+
+/* La lumière baisse quand elle dort. */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 2, 5, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+.sceneSleep .dim {
+  opacity: 1;
+}
+
+.sentence {
+  transition: opacity 0.9s ease;
+}
+
+.sceneSleep .sentence {
+  opacity: 0.4;
+}
+
 /* Bisou : un cœur part de la mascotte vers la phrase. */
 .kiss {
   position: absolute;
@@ -837,6 +999,38 @@
   }
 }
 
+.fx_giggle {
+  animation: lockGiggle 0.24s ease-in-out 10;
+}
+
+.fx_chomp {
+  animation: lockChomp 0.32s ease-out;
+}
+
+/* Le cadenas se tortille de rire. */
+@keyframes lockGiggle {
+  0%,
+  100% {
+    transform: rotate(-7deg) translateY(0) scale(1.04, 0.96);
+  }
+  50% {
+    transform: rotate(7deg) translateY(-5px) scale(0.96, 1.05);
+  }
+}
+
+/* Il se jette sur le biscuit. */
+@keyframes lockChomp {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateX(13px) scale(1.14, 0.9) rotate(5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
 /* Plan A : la clé arrive, force trois fois, casse et tombe. */
 .propKey {
   position: absolute;
@@ -935,6 +1129,229 @@
     opacity: 0;
     transform: translate(-62vw, -44vh) rotate(-760deg);
   }
+}
+
+/* La plume arrive, chatouille, repart. */
+.propFeather {
+  position: absolute;
+  left: 97%;
+  top: 50%;
+  width: 1em;
+  margin-top: -0.22em;
+  overflow: visible;
+  transform-origin: 0% 55%;
+  animation: featherAct 3.3s ease-in-out forwards;
+}
+
+@keyframes featherAct {
+  0% {
+    opacity: 0;
+    transform: translate(50vw, -24vh) rotate(-60deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  22%,
+  38%,
+  54%,
+  70% {
+    transform: translate(-3px, -9px) rotate(-17deg);
+  }
+  30%,
+  46%,
+  62%,
+  78% {
+    transform: translate(-3px, 9px) rotate(17deg);
+  }
+  86% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(50vw, -24vh) rotate(-60deg);
+  }
+}
+
+/* Le biscuit, mangé en trois bouchées. */
+.propCookie {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 0.62em;
+  height: 0.62em;
+  margin: -0.31em 0 0 0.07em;
+  animation: cookieIn 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.propCookie svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  animation: cookieNudge 0.3s ease-out;
+}
+
+@keyframes cookieIn {
+  from {
+    opacity: 0;
+    transform: translateX(60vw) rotate(360deg);
+  }
+}
+
+.crumbs circle {
+  animation: crumbFall 0.7s ease-in forwards;
+}
+
+@keyframes crumbFall {
+  to {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+@keyframes cookieNudge {
+  30% {
+    transform: translateX(-5px) rotate(-10deg);
+  }
+}
+
+/* La dynamite : la mèche brûle, puis rien. */
+.propBomb {
+  position: absolute;
+  left: 100%;
+  bottom: 10%;
+  width: 0.74em;
+  margin-left: 0.04em;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: bombIn 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes bombIn {
+  from {
+    opacity: 0;
+    transform: translateY(-40vh) rotate(40deg);
+  }
+}
+
+.fuse {
+  fill: none;
+  stroke: #e8d9b5;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  animation: fuseBurn 3s linear 0.4s forwards;
+}
+
+/* Le chemin part du bâton : la mèche raccourcit depuis son bout libre. */
+@keyframes fuseBurn {
+  to {
+    stroke-dasharray: 0.04 1;
+  }
+}
+
+.sparkMove {
+  animation: sparkMove 3s linear 0.4s forwards;
+}
+
+@keyframes sparkMove {
+  to {
+    transform: translate(-15px, 19px);
+  }
+}
+
+.sparkStar {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 4px #ffb300);
+  animation: sparkFlicker 0.14s linear infinite alternate;
+}
+
+@keyframes sparkFlicker {
+  from {
+    transform: scale(0.7) rotate(0deg);
+  }
+  to {
+    transform: scale(1.25) rotate(45deg);
+  }
+}
+
+.puff {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.bombDud .sparkMove {
+  display: none;
+}
+
+.bombDud .puff {
+  animation: puff 1.5s ease-out forwards;
+}
+
+@keyframes puff {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.5);
+  }
+}
+
+/* Le cadran du code secret. */
+.hack.code {
+  color: var(--gold);
+  text-align: center;
+}
+
+.code .hackLabel {
+  justify-content: center;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.digits {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.digit {
+  width: 38px;
+  height: 46px;
+  border-radius: 8px;
+  background: rgba(255, 210, 122, 0.14);
+  box-shadow: inset 0 0 0 2px rgba(255, 210, 122, 0.5);
+  font-size: 28px;
+  line-height: 46px;
+  overflow: hidden;
+}
+
+.strip {
+  display: block;
+  width: 100%;
+  word-spacing: 100vw;
+  animation: digitRoll 0.3s steps(10) infinite;
+}
+
+@keyframes digitRoll {
+  to {
+    transform: translateY(-460px);
+  }
+}
+
+.hack.codeError {
+  color: #ff5a5a;
+  animation: hackError 0.45s ease-in-out 2;
+}
+
+.codeError .digit {
+  background: rgba(255, 90, 90, 0.16);
+  box-shadow: inset 0 0 0 2px rgba(255, 90, 90, 0.6);
 }
 
 /* Plan D : la barre de piratage. */

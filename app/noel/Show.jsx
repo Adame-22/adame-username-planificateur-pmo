@@ -35,27 +35,56 @@ const T = {
   please: 28900,
   lockNo: 30300,
   rude: 31200,
-  // Plan D: hacking
-  hackSay: 32600,
-  hackStart: 33700,
-  hackError: 37700,
-  hackGone: 38900,
-  dots: 39100,
-  // Plan E: the pro
-  serious: 40500,
-  glasses: 42000,
-  pro: 43000,
-  scope: 44600,
-  locked: 49200,
-  countdown: 49600,
+  // Plan D: the secret code
+  codeSay: 32600,
+  codeIn: 33800,
+  codeFail1: 35700,
+  codeRetry: 36700,
+  codeFail2: 38500,
+  codeGone: 39500,
+  // Plan E: tickling
+  tickleSay: 41600,
+  featherIn: 42800,
+  featherOut: 46100,
+  // Plan F: bribing it with a biscuit
+  cookieSay: 48300,
+  cookieIn: 49500,
+  cookieBite: 50500,
+  cookieBurp: 52500,
+  cookieNo: 53300,
+  cookieAfter: 54300,
+  // Plan G: hacking
+  hackSay: 56600,
+  hackStart: 57700,
+  hackError: 61700,
+  hackGone: 62900,
+  dots: 63100,
+  // Plan H: a lullaby
+  lullSay: 64600,
+  lullStart: 66100,
+  lullSleep: 69400,
+  lullWake: 72600,
+  // Plan I: dynamite
+  boomSay: 74900,
+  boomIn: 76100,
+  boomDud: 79500,
+  boomPeek: 80500,
+  boomAfter: 81300,
+  // Plan J: the pro
+  serious: 83200,
+  glasses: 84700,
+  pro: 85700,
+  scope: 87300,
+  locked: 91900,
+  countdown: 92300,
   countEvery: 600,
-  bolt: 51400,
-  spin: 51700,
-  snap: 52400,
-  bang: 52600,
-  replay: 56600,
-  replayBang: 59600,
-  final: 61400,
+  bolt: 94100,
+  spin: 94400,
+  snap: 95100,
+  bang: 95300,
+  replay: 99300,
+  replayBang: 102300,
+  final: 104100,
 };
 
 const MLG_TEXTS = [
@@ -217,8 +246,13 @@ export default function Show() {
   const [stage, setStage] = useState("start"); // start | intro | scope | mlg | final
   const [shown, setShown] = useState(0);
   const [lockVisible, setLockVisible] = useState(false);
-  const [lockFx, setLockFx] = useState(""); // pop | shake | bonk | no
-  const [prop, setProp] = useState(null); // key | hammer
+  const [lockFx, setLockFx] = useState(""); // pop | shake | bonk | no | giggle | chomp
+  const [prop, setProp] = useState(null); // key | hammer | feather | cookie | bomb
+  const [code, setCode] = useState(null); // { digits: [..4], error }
+  const [bites, setBites] = useState(0);
+  const [dud, setDud] = useState(false);
+  const [singing, setSinging] = useState(false);
+  const [asleep, setAsleep] = useState(false);
   const [hack, setHack] = useState(null); // { pct, error }
   const [replayHit, setReplayHit] = useState(false);
   const [solved, setSolved] = useState(false);
@@ -269,6 +303,11 @@ export default function Show() {
     setLockFx("");
     setProp(null);
     setHack(null);
+    setCode(null);
+    setBites(0);
+    setDud(false);
+    setSinging(false);
+    setAsleep(false);
     setReplayHit(false);
     setSolved(false);
     setBubble("");
@@ -381,8 +420,84 @@ export default function Show() {
     });
     at(T.rude, () => say("Sympa.", "flat"));
 
-    // 5. Plan D: hacking. 99 %, then an error.
-    at(T.hackSay, () => say("Dernière idée : le piratage.", "idle"));
+    // 5. Plan D: the secret code. 1234, then 0000. Both wrong.
+    const dial = (from, digits) => {
+      at(from, () => setCode({ digits: [null, null, null, null], error: false }));
+      for (let k = 0; k < 14; k++) at(from + k * 100, () => sfx.tick());
+      digits.forEach((d, i) => {
+        at(from + 350 + i * 330, () => {
+          setCode((c) => c && { ...c, digits: c.digits.map((v, j) => (j === i ? d : v)) });
+          sfx.click();
+        });
+      });
+    };
+    const wrongCode = (when) => {
+      at(when, () => {
+        setCode((c) => c && { ...c, error: true });
+        lockEffect("no", 800);
+        setMood("shock");
+        sfx.buzz();
+      });
+    };
+    at(T.codeSay, () => say("Je connais le code.", "idle"));
+    at(T.codeIn, () => setMood("look"));
+    dial(T.codeIn, ["1", "2", "3", "4"]);
+    wrongCode(T.codeFail1);
+    at(T.codeRetry, () => setMood("look"));
+    dial(T.codeRetry, ["0", "0", "0", "0"]);
+    wrongCode(T.codeFail2);
+    at(T.codeGone, () => {
+      setCode(null);
+      say("Pourtant tout le monde met 1234.", "flat");
+    });
+
+    // 6. Plan E: tickling. The lock giggles and gives nothing away.
+    at(T.tickleSay, () => say("Et si je le chatouille ?", "idle"));
+    at(T.featherIn, () => {
+      setProp("feather");
+      setMood("look");
+      sfx.slide();
+    });
+    at(T.featherIn + 600, () => {
+      lockEffect("giggle", 2400);
+      [0, 0.75, 1.5].forEach((t) => sfx.giggle(t));
+    });
+    at(T.featherOut, () => {
+      setProp(null);
+      say("Il rigole. Mais il lâche rien.", "flat");
+    });
+
+    // 7. Plan F: a biscuit. Eaten in three bites, and it is still no.
+    at(T.cookieSay, () => say("Bon. Je vais l’acheter.", "idle"));
+    at(T.cookieIn, () => {
+      setBites(0);
+      setProp("cookie");
+      setMood("look");
+      sfx.slide();
+    });
+    [1, 2, 3].forEach((n, i) => {
+      at(T.cookieBite + i * 600, () => {
+        setBites(n);
+        lockEffect("chomp", 320);
+        sfx.crunch();
+      });
+    });
+    at(T.cookieBurp, () => {
+      lockEffect("bonk", 300);
+      sfx.burp();
+    });
+    at(T.cookieNo, () => {
+      lockEffect("no", 800);
+      setMood("shock");
+      sfx.buzz();
+    });
+    at(T.cookieAfter, () => {
+      setProp(null);
+      say("Il a tout mangé. Et c’est non.", "flat");
+    });
+
+    // 8. Plan G: hacking. 99 %, then an error.
+    at(T.hackSay, () => say("Autre idée : le piratage.", "idle"));
     at(T.hackStart, () => {
       setHack({ pct: 0, error: false });
       setMood("look");
@@ -402,7 +517,51 @@ export default function Show() {
     at(T.hackGone, () => setHack(null));
     at(T.dots, () => say("…", "flat"));
 
-    // 6. Plan E: sunglasses on, call a pro.
+    // 9. Plan H: a lullaby. The mascot is the one who falls asleep.
+    at(T.lullSay, () => say("Une berceuse. Ça marche toujours.", "idle"));
+    at(T.lullStart, () => {
+      setBubble("Dodo, le cadenas, do…");
+      setMood("sing");
+      setSinging(true);
+      sfx.lullaby();
+    });
+    at(T.lullSleep, () => {
+      setSinging(false);
+      setAsleep(true);
+      setBubble("");
+      setMood("sleep");
+      sfx.snore(0.3);
+      sfx.snore(1.7);
+    });
+    at(T.lullWake, () => {
+      setAsleep(false);
+      lockEffect("shake", 500);
+      sfx.buzz();
+      say("Hein ? Non, je dormais pas.", "shock");
+    });
+
+    // 10. Plan I: dynamite. A long fuse, and a damp squib.
+    at(T.boomSay, () => say("Bon. Les grands moyens.", "idle"));
+    at(T.boomIn, () => {
+      setDud(false);
+      setProp("bomb");
+      setMood("brace");
+      setBubble("");
+      sfx.clack();
+      sfx.fuse(0.3);
+    });
+    at(T.boomIn + 1900, () => lockEffect("shake", 500));
+    at(T.boomDud, () => {
+      setDud(true);
+      sfx.pfft();
+    });
+    at(T.boomPeek, () => setMood("look"));
+    at(T.boomAfter, () => {
+      setProp(null);
+      say("…Pétard mouillé.", "flat");
+    });
+
+    // 11. Plan J: sunglasses on, call a pro.
     at(T.serious, () => say("OK. Fini de rigoler.", "flat"));
     at(T.glasses, () => {
       setGlasses(true);
@@ -415,7 +574,7 @@ export default function Show() {
       sfx.ring(0.7);
     });
 
-    // 7. The sniper: search, lock, countdown, 360, quickscope.
+    // 12. The sniper: search, lock, countdown, 360, quickscope.
     at(T.scope, () => {
       const root = rootRef.current.getBoundingClientRect();
       const lock = lockRef.current.getBoundingClientRect();
@@ -451,7 +610,7 @@ export default function Show() {
       setScopePhase("snap");
     });
 
-    // 8. Bang, then the old-school montage chaos.
+    // 13. Bang, then the old-school montage chaos.
     at(T.bang, () => {
       setStage("mlg");
       setSolved(true);
@@ -467,7 +626,7 @@ export default function Show() {
       if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
     });
 
-    // 9. Slow-motion replay of the shot.
+    // 14. Slow-motion replay of the shot.
     at(T.replay, () => {
       setStage("replay");
       setSolved(false);
@@ -481,7 +640,7 @@ export default function Show() {
       if (navigator.vibrate) navigator.vibrate(200);
     });
 
-    // 10. Calm again: the full sentence stays on screen, the mascot wraps up.
+    // 15. Calm again: the full sentence stays on screen, the mascot wraps up.
     at(T.final, () => {
       setStage("final");
       setMood("jump");
@@ -558,12 +717,14 @@ export default function Show() {
             stage === "mlg" ? styles.sceneMlg : "",
             stage === "final" ? styles.sceneFinal : "",
             stage === "replay" ? styles.sceneReplay : "",
+            asleep ? styles.sceneSleep : "",
           ].join(" ")}
         >
           <div className={styles.glows} aria-hidden="true">
             <span />
             <span />
           </div>
+          <div className={styles.dim} aria-hidden="true" />
           {stage === "final" && <div className={styles.rays} aria-hidden="true" />}
           {stage === "final" && (
             <div className={styles.floaters} aria-hidden="true">
@@ -592,6 +753,28 @@ export default function Show() {
               </span>
             )}
             {stage === "final" && <Icon d={HEART} className={styles.kiss} aria-hidden="true" />}
+            {singing && (
+              <span className={styles.notes} aria-hidden="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <svg key={i} viewBox="0 0 24 24" style={{ "--i": i }}>
+                    <g fill="currentColor">
+                      <ellipse cx="8" cy="19" rx="5" ry="3.6" transform="rotate(-20 8 19)" />
+                      <rect x="11.2" y="3" width="2" height="16" />
+                      <path d="M13.2 3c4 1 6.5 4 6.5 8.5-2-3-4-4.2-6.5-4.5z" />
+                    </g>
+                  </svg>
+                ))}
+              </span>
+            )}
+            {asleep && (
+              <span className={styles.zzz} aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <i key={i} style={{ "--i": i }}>
+                    z
+                  </i>
+                ))}
+              </span>
+            )}
             <Mascot glasses={glasses} mood={mood} />
             <p className={`${styles.bubble} ${bubble ? "" : styles.bubbleEmpty}`}>
               {bubble && <Typed text={bubble} />}
@@ -667,9 +850,85 @@ export default function Show() {
                       </g>
                     </svg>
                   )}
+                  {prop === "feather" && (
+                    <svg className={styles.propFeather} viewBox="0 0 64 28">
+                      <path fill="#fff8ec" d="M5 15C14 3 40 0 59 9 46 23 19 27 5 15z" />
+                      <path
+                        fill="none"
+                        stroke="#e0a630"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        d="M2 16C20 12 42 10 62 8M22 12l-5-5M32 11l-4-6M42 10l-3-6M24 13l-3 7M35 12l-2 8M45 10l-1 7"
+                      />
+                    </svg>
+                  )}
+                  {prop === "cookie" && (
+                    <span className={styles.propCookie}>
+                      <svg key={bites} viewBox="0 0 40 40">
+                        <mask id="cookieBites">
+                          <rect width="40" height="40" fill="#fff" />
+                          {bites >= 1 && <circle cx="3" cy="12" r="12" fill="#000" />}
+                          {bites >= 2 && <circle cx="6" cy="31" r="13" fill="#000" />}
+                          {bites >= 3 && <rect width="40" height="40" fill="#000" />}
+                        </mask>
+                        <g mask="url(#cookieBites)">
+                          <circle cx="20" cy="20" r="18" fill="#d9a05b" />
+                          <circle cx="20" cy="20" r="18" fill="none" stroke="#b97a3a" strokeWidth="3" />
+                          <g fill="#5a3320">
+                            <circle cx="13" cy="13" r="3" />
+                            <circle cx="26" cy="11" r="2.6" />
+                            <circle cx="29" cy="24" r="3" />
+                            <circle cx="16" cy="27" r="2.6" />
+                            <circle cx="21" cy="19" r="2.2" />
+                          </g>
+                        </g>
+                        {bites >= 3 && (
+                          <g className={styles.crumbs} fill="#d9a05b">
+                            <circle cx="9" cy="22" r="2.4" />
+                            <circle cx="16" cy="28" r="1.8" />
+                            <circle cx="5" cy="31" r="1.6" />
+                            <circle cx="13" cy="17" r="1.4" />
+                          </g>
+                        )}
+                      </svg>
+                    </span>
+                  )}
+                  {prop === "bomb" && (
+                    <svg className={`${styles.propBomb} ${dud ? styles.bombDud : ""}`} viewBox="0 0 44 66">
+                      <path className={styles.fuse} d="M22 26L38 6" pathLength="1" />
+                      <rect x="11" y="26" width="22" height="38" rx="4" fill="#e23c3c" />
+                      <rect x="11" y="33" width="22" height="5" fill="#fff8ec" />
+                      <rect x="11" y="52" width="22" height="5" fill="#fff8ec" />
+                      <rect x="11" y="26" width="6" height="38" rx="3" fill="#000" opacity="0.14" />
+                      <g className={styles.sparkMove}>
+                        <path
+                          className={styles.sparkStar}
+                          fill="#ffe14d"
+                          d="M38 -2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"
+                        />
+                      </g>
+                      <g className={styles.puff} fill="#d9d2cf">
+                        <circle cx="22" cy="20" r="6" />
+                        <circle cx="14" cy="16" r="4.5" />
+                        <circle cx="30" cy="15" r="5" />
+                      </g>
+                    </svg>
+                  )}
                 </span>
               )}
             </span>
+            {code && (
+              <span className={`${styles.hack} ${styles.code} ${code.error ? styles.codeError : ""}`} aria-hidden="true">
+                <span className={styles.hackLabel}>{code.error ? "Code faux" : "Code secret"}</span>
+                <span className={styles.digits}>
+                  {code.digits.map((d, i) => (
+                    <span key={i} className={styles.digit}>
+                      {d === null ? <span className={styles.strip}>0 1 2 3 4 5 6 7 8 9</span> : d}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            )}
             {hack && (
               <span className={`${styles.hack} ${hack.error ? styles.hackError : ""}`} aria-hidden="true">
                 <span className={styles.hackLabel}>
