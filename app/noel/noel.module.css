@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
@@ -7,35 +8,203 @@
   justify-content: center;
   padding: calc(24px + env(safe-area-inset-top)) 24px
     calc(24px + env(safe-area-inset-bottom));
-  background: linear-gradient(170deg, #9c2236 0%, #7a1626 42%, #3d0a14 100%);
+  overflow: hidden;
+  background: linear-gradient(170deg, #9c2236, #7a1626 42%, #3d0a14);
+  background-size: 140% 140%;
+  animation: bgShift 16s ease-in-out infinite;
 }
 
+@keyframes bgShift {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+/* --- Lueurs en fond --- */
+
+.glows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glowA,
+.glowB,
+.glowC {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0;
+  animation:
+    glowIn 2.4s ease-out forwards,
+    drift 18s ease-in-out infinite alternate;
+}
+
+.glowA {
+  width: 70vmax;
+  height: 70vmax;
+  left: -25vmax;
+  top: -20vmax;
+  background: radial-gradient(circle, rgba(255, 140, 120, 0.45), transparent 65%);
+}
+
+.glowB {
+  width: 60vmax;
+  height: 60vmax;
+  right: -25vmax;
+  bottom: -20vmax;
+  background: radial-gradient(circle, rgba(255, 196, 120, 0.3), transparent 65%);
+  animation-delay: 0.4s, 0s;
+  animation-duration: 2.4s, 22s;
+  animation-direction: normal, alternate-reverse;
+}
+
+.glowC {
+  width: 40vmax;
+  height: 40vmax;
+  left: 30%;
+  top: 55%;
+  background: radial-gradient(circle, rgba(255, 90, 130, 0.28), transparent 65%);
+  animation-delay: 0.8s, 0s;
+  animation-duration: 2.4s, 26s;
+}
+
+@keyframes glowIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vmax, 4vmax, 0) scale(1.12);
+  }
+}
+
+/* --- Texte --- */
+
 .message {
-  max-width: 420px;
+  position: relative;
+  max-width: 440px;
   margin: 0;
   font-family: var(--font-title), Georgia, serif;
   font-weight: 700;
-  font-size: clamp(30px, 9vw, 40px);
-  line-height: 1.2;
+  font-size: clamp(32px, 9.5vw, 44px);
+  line-height: 1.25;
   color: #fff8ec;
   text-align: center;
-  text-wrap: balance;
-  animation: appear 0.8s ease-out both;
+  text-shadow: 0 4px 24px rgba(30, 4, 10, 0.35);
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+.float {
+  display: block;
+  animation: float 6s ease-in-out 3.4s infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
   }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.line {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  margin: 0 0.12em;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(14px) scale(0.96);
+  animation: wordIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes wordIn {
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.key {
+  position: relative;
+  color: #ffd9a0;
+  animation-name: wordIn, keyGlow;
+  animation-duration: 0.9s, 3.2s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: forwards, none;
+}
+
+@keyframes keyGlow {
+  0%,
+  100% {
+    text-shadow: 0 4px 24px rgba(30, 4, 10, 0.35);
+  }
+  50% {
+    text-shadow:
+      0 0 18px rgba(255, 200, 120, 0.55),
+      0 4px 24px rgba(30, 4, 10, 0.35);
+  }
+}
+
+.underline {
+  position: absolute;
+  left: -2%;
+  bottom: -0.12em;
+  width: 104%;
+  height: 0.32em;
+  overflow: visible;
+  stroke: #e7b558;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: draw 0.9s ease-out forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .message {
-    animation: none;
+  .root,
+  .glowA,
+  .glowB,
+  .glowC,
+  .float,
+  .word,
+  .key,
+  .underline {
+    animation: none !important;
+  }
+
+  .glowA,
+  .glowB,
+  .glowC,
+  .word {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .underline {
+    stroke-dashoffset: 0;
   }
 }
