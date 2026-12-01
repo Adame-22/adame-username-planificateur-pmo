@@ -1,15 +1,21 @@
-import { Playfair_Display, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+// Fonts are self-hosted (latin subset, variable weight) so the build does not
+// depend on a live Google Fonts response.
+const playfair = localFont({
+  src: "./fonts/playfair-display-latin.woff2",
+  weight: "400 900",
+  style: "normal",
+  display: "swap",
   variable: "--font-title",
 });
 
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const nunito = localFont({
+  src: "./fonts/nunito-latin.woff2",
+  weight: "200 1000",
+  style: "normal",
+  display: "swap",
   variable: "--font-body",
 });
 
