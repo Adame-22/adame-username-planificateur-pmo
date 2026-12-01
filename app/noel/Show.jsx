@@ -22,10 +22,13 @@ const T = {
   glasses: 11100,
   scope: 12300,
   locked: 15500,
-  spin: 16600,
-  snap: 17300,
-  bang: 17500,
-  final: 20900,
+  countdown: 15900,
+  countEvery: 600,
+  bolt: 17500,
+  spin: 17800,
+  snap: 18500,
+  bang: 18700,
+  final: 22600,
 };
 
 const MLG_TEXTS = [
@@ -36,6 +39,7 @@ const MLG_TEXTS = [
   { text: "Oh là là", x: 30, y: 60, rot: -8, color: "#ffb3c4" },
   { text: "GG", x: 80, y: 64, rot: 10, color: "#6ef3ff" },
   { text: "No scope", x: 30, y: 76, rot: 7, color: "#ffffff" },
+  { text: "Sample text", x: 72, y: 71, rot: -6, color: "#ffb3c4", size: "small" },
   { text: "Précision 100 %", x: 50, y: 89, rot: -4, color: "#ffe14d", size: "small" },
 ];
 
@@ -43,7 +47,32 @@ const EXTRA_HITS = [
   { x: 24, y: 40, delay: 1300 },
   { x: 72, y: 46, delay: 1900 },
   { x: 44, y: 68, delay: 2350 },
+  { x: 62, y: 27, delay: 2800 },
+  { x: 34, y: 84, delay: 3200 },
 ];
+
+// Hearts drifting up behind the final sentence.
+const FLOATERS = [
+  { x: 7, size: 16, time: 9, delay: 0, color: "#ff8fab" },
+  { x: 19, size: 11, time: 12, delay: 3.5, color: "#ffd27a" },
+  { x: 33, size: 20, time: 10, delay: 6, color: "#ff8fab" },
+  { x: 48, size: 12, time: 13, delay: 1.5, color: "#fff8ec" },
+  { x: 62, size: 18, time: 9.5, delay: 4.5, color: "#ffd27a" },
+  { x: 75, size: 13, time: 11.5, delay: 7.5, color: "#ff8fab" },
+  { x: 86, size: 21, time: 10.5, delay: 2.5, color: "#fff8ec" },
+  { x: 94, size: 12, time: 12.5, delay: 5.5, color: "#ffd27a" },
+];
+
+const HEART = "M12 21C5 15 2 11.5 2 8a5 5 0 0110-1.5A5 5 0 0122 8c0 3.5-3 7-10 13z";
+const SPARKLE = "M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z";
+
+function Icon({ d, ...props }) {
+  return (
+    <svg viewBox="0 0 24 24" {...props}>
+      <path fill="currentColor" d={d} />
+    </svg>
+  );
+}
 
 function Mascot({ glasses = false, mood = "idle" }) {
   return (
@@ -168,6 +197,9 @@ export default function Show() {
   const [glasses, setGlasses] = useState(false);
   const [scopePhase, setScopePhase] = useState("search"); // search | locked | snap
   const [spin, setSpin] = useState(false);
+  const [hearts, setHearts] = useState(false);
+  const [count, setCount] = useState(null);
+  const [bursts, setBursts] = useState([]);
   const [target, setTarget] = useState({ x: 0, y: 0, cx: 0, cy: 0 });
   const [muted, setMuted] = useState(false);
 
@@ -205,6 +237,9 @@ export default function Show() {
     setGlasses(false);
     setScopePhase("search");
     setSpin(false);
+    setHearts(false);
+    setCount(null);
+    setBursts([]);
     sfx.pop();
 
     if (reduced) {
@@ -218,18 +253,25 @@ export default function Show() {
     }
 
     setStage("intro");
+    sfx.boing(0.25);
 
-    // 1. The mascot says hello and the sentence arrives word by word.
+    // 1. The mascot drops in, says hello, and the sentence arrives word by word.
     at(T.hello, () => {
       say("Coucou toi.", "wave");
+      setHearts(true);
       sfx.ding(0.05, 2);
+      sfx.sparkle(0.3);
     });
-    at(T.intro, () => say("J’ai un message pour toi.", "idle"));
+    at(T.intro, () => {
+      setHearts(false);
+      say("J’ai un message pour toi.", "idle");
+    });
     for (let i = 0; i < WORD_COUNT; i++) {
       at(T.firstWord + i * T.wordEvery, () => {
         setShown(i + 1);
         setMood("look");
         sfx.ding(0, i);
+        sfx.sparkle(0.12);
       });
     }
     at(T.lockAppears, () => {
@@ -272,6 +314,16 @@ export default function Show() {
       setScopePhase("locked");
       sfx.lock();
     });
+    [3, 2, 1].forEach((n, i) => {
+      at(T.countdown + i * T.countEvery, () => {
+        setCount(n);
+        sfx.count(n);
+      });
+    });
+    at(T.bolt, () => {
+      setCount(null);
+      sfx.bolt();
+    });
     at(T.spin, () => {
       setSpin(true);
       sfx.spin();
@@ -306,6 +358,19 @@ export default function Show() {
     });
   }, []);
 
+  // On the final screen, every tap throws a little burst of hearts.
+  const tap = (e) => {
+    if (stage !== "final" || e.target.closest("button")) return;
+    const root = rootRef.current.getBoundingClientRect();
+    const id = `${Date.now()}-${Math.random()}`;
+    setBursts((list) => [...list.slice(-4), { id, x: e.clientX - root.left, y: e.clientY - root.top }]);
+    sfx.pop();
+    sfx.sparkle(0.06);
+    timers.current.push(
+      setTimeout(() => setBursts((list) => list.filter((b) => b.id !== id)), 1000),
+    );
+  };
+
   const toggleMute = () => {
     setMuted((m) => {
       setSoundMuted(!m);
@@ -323,7 +388,7 @@ export default function Show() {
   let wordIndex = 0;
 
   return (
-    <main ref={rootRef} className={styles.root} style={vars}>
+    <main ref={rootRef} className={styles.root} style={vars} onPointerDown={tap}>
       {stage !== "start" && (
         <button
           type="button"
@@ -359,9 +424,38 @@ export default function Show() {
             stage === "final" ? styles.sceneFinal : "",
           ].join(" ")}
         >
+          <div className={styles.glows} aria-hidden="true">
+            <span />
+            <span />
+          </div>
           {stage === "final" && <div className={styles.rays} aria-hidden="true" />}
+          {stage === "final" && (
+            <div className={styles.floaters} aria-hidden="true">
+              {FLOATERS.map((f) => (
+                <Icon
+                  key={f.x}
+                  d={HEART}
+                  style={{
+                    left: `${f.x}%`,
+                    width: f.size,
+                    color: f.color,
+                    animationDuration: `${f.time}s`,
+                    animationDelay: `-${f.delay}s`,
+                  }}
+                />
+              ))}
+            </div>
+          )}
 
           <div className={styles.coach}>
+            {hearts && (
+              <span className={styles.love} aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Icon key={i} d={HEART} style={{ "--i": i }} />
+                ))}
+              </span>
+            )}
+            {stage === "final" && <Icon d={HEART} className={styles.kiss} aria-hidden="true" />}
             <Mascot glasses={glasses} mood={mood} />
             <p className={`${styles.bubble} ${bubble ? "" : styles.bubbleEmpty}`}>
               {bubble && <Typed text={bubble} />}
@@ -378,6 +472,7 @@ export default function Show() {
                       <span className={styles.wave} style={{ "--d": `${i * 0.12}s` }}>
                         {word}
                       </span>
+                      <i className={styles.spark} />
                     </span>
                   );
                 })}
@@ -387,6 +482,10 @@ export default function Show() {
               {solved ? (
                 <span className={styles.key}>
                   {LAST_WORD}
+                  {stage === "final" &&
+                    [0, 1, 2, 3].map((i) => (
+                      <Icon key={i} d={SPARKLE} className={styles.twinkle} style={{ "--i": i }} />
+                    ))}
                   <svg className={styles.underline} viewBox="0 0 200 14" preserveAspectRatio="none">
                     <path d="M3 9 C 45 2, 95 13, 140 6 S 190 5, 197 8" />
                   </svg>
@@ -424,12 +523,18 @@ export default function Show() {
           <p className={`${styles.hud} ${scopePhase !== "search" ? styles.hudLocked : ""}`}>
             {scopePhase === "search" ? "Recherche de la cible…" : "Cible verrouillée"}
           </p>
+          {count && (
+            <p key={count} className={styles.count}>
+              {count}
+            </p>
+          )}
           {spin && <p className={styles.spinLabel}>360°</p>}
         </div>
       )}
 
       {stage === "mlg" && (
         <div className={styles.mlg} aria-hidden="true">
+          <div className={styles.rainbow} />
           <div className={styles.flash} />
           <div className={styles.shards}>
             {Array.from({ length: 10 }, (_, i) => (
@@ -474,6 +579,14 @@ export default function Show() {
           ))}
         </div>
       )}
+
+      {bursts.map((b) => (
+        <span key={b.id} className={styles.tapBurst} style={{ left: b.x, top: b.y }} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <Icon key={i} d={HEART} style={{ "--a": `${i * 60 + 20}deg` }} />
+          ))}
+        </span>
+      ))}
 
       {stage === "final" && (
         <button type="button" className={styles.replay} onClick={start}>

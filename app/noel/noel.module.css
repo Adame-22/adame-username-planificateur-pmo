@@ -413,7 +413,111 @@
   gap: 12px;
   margin-top: max(5vh, 34px);
   min-height: 116px;
-  animation: popIn 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.1s both;
+}
+
+/* La mascotte tombe du haut de l'écran et rebondit. */
+.coach .mascot {
+  animation: dropIn 0.75s cubic-bezier(0.3, 1.45, 0.5, 1) 0.15s both;
+}
+
+@keyframes dropIn {
+  from {
+    transform: translateY(-60vh) rotate(-25deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Lueurs qui dérivent derrière la scène. */
+.glows span {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  left: -25vmax;
+  top: -20vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 140, 120, 0.42), transparent 65%);
+  filter: blur(50px);
+  animation: drift 9s ease-in-out infinite alternate;
+}
+
+.glows span + span {
+  left: auto;
+  top: auto;
+  right: -25vmax;
+  bottom: -20vmax;
+  background: radial-gradient(circle, rgba(255, 196, 120, 0.3), transparent 65%);
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-4vmax, -3vmax, 0) scale(0.9);
+  }
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.2);
+  }
+}
+
+/* Petits cœurs qui s'envolent quand elle dit bonjour. */
+.love {
+  position: absolute;
+  left: 52px;
+  top: 30px;
+  z-index: 2;
+}
+
+.love svg {
+  position: absolute;
+  width: 18px;
+  color: #ffb3c4;
+  opacity: 0;
+  animation: loveUp 1.5s ease-out calc(var(--i) * 0.16s) both;
+  --x: calc((var(--i) - 2) * 22px);
+}
+
+@keyframes loveUp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), -90px) scale(1.2) rotate(calc((var(--i) - 2) * 14deg));
+  }
+}
+
+/* Bisou : un cœur part de la mascotte vers la phrase. */
+.kiss {
+  position: absolute;
+  left: 70px;
+  top: 52px;
+  z-index: 2;
+  width: 20px;
+  color: #ffb3c4;
+  opacity: 0;
+  animation: kiss 3.6s ease-in 2s infinite;
+}
+
+@keyframes kiss {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  68% {
+    opacity: 1;
+    transform: translate(10px, -6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(34vw, 30vh) scale(1.7) rotate(25deg);
+  }
 }
 
 .bubble {
@@ -513,6 +617,39 @@
 
 .wave {
   display: inline-block;
+}
+
+.word {
+  position: relative;
+}
+
+/* Onde dorée quand un mot arrive. */
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.6em;
+  height: 1.6em;
+  margin: -0.8em;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wordIn .spark {
+  animation: ring 0.6s ease-out 0.15s;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
 }
 
 .sceneFinal .wave {
@@ -642,6 +779,50 @@
   }
 }
 
+/* Étincelles autour du dernier mot. */
+.twinkle {
+  position: absolute;
+  width: 0.3em;
+  color: #fff8ec;
+  opacity: 0;
+  animation: twinkle 1.8s ease-in-out calc(var(--i) * 0.45s) infinite;
+}
+
+.twinkle:nth-of-type(1) {
+  left: -0.32em;
+  top: 0.05em;
+}
+
+.twinkle:nth-of-type(2) {
+  right: -0.3em;
+  top: 0.3em;
+  width: 0.22em;
+}
+
+.twinkle:nth-of-type(3) {
+  left: 0.25em;
+  bottom: -0.2em;
+  width: 0.2em;
+}
+
+.twinkle:nth-of-type(4) {
+  right: 0.3em;
+  top: -0.14em;
+  width: 0.26em;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
 .underline {
   position: absolute;
   left: -2%;
@@ -695,6 +876,71 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Cœurs qui montent doucement derrière la phrase. */
+.floaters {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.floaters svg {
+  position: absolute;
+  bottom: -30px;
+  opacity: 0;
+  animation: floatUp 10s linear infinite;
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-10deg);
+  }
+  10% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate(18px, -52vh) rotate(12deg);
+  }
+  90% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-10px, -108vh) rotate(-8deg);
+  }
+}
+
+/* Petite gerbe de cœurs à chaque appui sur l'écran final. */
+.tapBurst {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.tapBurst svg {
+  position: absolute;
+  width: 18px;
+  margin: -9px;
+  color: #ffb3c4;
+  animation: heartFly 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+
+.tapBurst svg:nth-child(even) {
+  color: var(--gold);
+}
+
+@keyframes heartFly {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) rotate(calc(var(--a) * -1)) scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-78px) rotate(calc(var(--a) * -1)) scale(1.3);
   }
 }
 
@@ -912,6 +1158,40 @@
   }
 }
 
+/* Compte à rebours avant le tir. */
+.count {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  font-size: 104px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  color: #7dff5a;
+  -webkit-text-stroke: 2px #000;
+  paint-order: stroke fill;
+  animation: countPop 0.58s ease-out both;
+}
+
+@keyframes countPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(2.6);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.7);
+  }
+}
+
 .spinLabel {
   position: absolute;
   left: 50%;
@@ -930,7 +1210,7 @@
 /* --- Le montage à l'ancienne --- */
 
 .sceneMlg {
-  animation: mlgScene 0.5s linear 6;
+  animation: mlgScene 0.5s linear 8;
 }
 
 @keyframes mlgScene {
@@ -955,6 +1235,39 @@
   100% {
     transform: translate(0, 0) rotate(0) scale(1.06);
     filter: hue-rotate(360deg) saturate(1.5);
+  }
+}
+
+/* Rayons arc-en-ciel derrière le montage (lents, peu opaques). */
+.rainbow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220vmax;
+  height: 220vmax;
+  margin: -110vmax 0 0 -110vmax;
+  background: repeating-conic-gradient(
+    #ff3b3b 0deg 30deg,
+    #ffb13b 30deg 60deg,
+    #ffe93b 60deg 90deg,
+    #4be36a 90deg 120deg,
+    #3bc8ff 120deg 150deg,
+    #9a5bff 150deg 180deg
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation:
+    rainbowIn 3.9s linear both,
+    spin 8s linear infinite;
+}
+
+@keyframes rainbowIn {
+  8%,
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -1126,7 +1439,10 @@
     stroke-dashoffset: 0;
   }
 
-  .rays {
+  .rays,
+  .floaters,
+  .kiss,
+  .glows {
     display: none;
   }
 }
