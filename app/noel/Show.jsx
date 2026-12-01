@@ -4,27 +4,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./noel.module.css";
 import { setMuted as setSoundMuted, sfx, unlock } from "./sound";
 
-const WORDS = ["Une", "surprise", "t’attend", "sous", "ton"];
-const BANK_ORDER = [3, 0, 2, 4, 1];
+const LINES = [["Une", "surprise"], ["t’attend"], ["sous", "ton"]];
+const WORD_COUNT = LINES.flat().length;
 const LAST_WORD = "oreiller.";
 const SENTENCE = "Une surprise t’attend sous ton oreiller.";
 
 // Timeline, in milliseconds after the start button is pressed.
 const T = {
-  firstBubble: 300,
-  firstTile: 1900,
-  tileEvery: 650,
-  lockedTry: 5300,
-  secondBubble: 5700,
-  thirdBubble: 8000,
-  glasses: 8800,
-  scope: 10000,
-  locked: 13200,
-  spin: 14300,
-  snap: 15000,
-  bang: 15200,
-  answer: 18600,
-  final: 21800,
+  hello: 500,
+  intro: 2300,
+  firstWord: 4300,
+  wordEvery: 600,
+  lockAppears: 7400,
+  lockRefuses: 8000,
+  oops: 8200,
+  onIt: 10300,
+  glasses: 11100,
+  scope: 12300,
+  locked: 15500,
+  spin: 16600,
+  snap: 17300,
+  bang: 17500,
+  final: 20900,
 };
 
 const MLG_TEXTS = [
@@ -32,7 +33,7 @@ const MLG_TEXTS = [
   { text: "Quickscope", x: 50, y: 33, rot: 6, color: "#ffe14d", size: "big" },
   { text: "Wow", x: 76, y: 17, rot: 14, color: "#6ef3ff" },
   { text: "Maman viens voir", x: 50, y: 47, rot: -3, color: "#ffffff", size: "small" },
-  { text: "Oh là là", x: 30, y: 60, rot: -8, color: "#ff8fab" },
+  { text: "Oh là là", x: 30, y: 60, rot: -8, color: "#ffb3c4" },
   { text: "GG", x: 80, y: 64, rot: 10, color: "#6ef3ff" },
   { text: "No scope", x: 30, y: 76, rot: 7, color: "#ffffff" },
   { text: "Précision 100 %", x: 50, y: 89, rot: -4, color: "#ffe14d", size: "small" },
@@ -46,41 +47,58 @@ const EXTRA_HITS = [
 
 function Mascot({ glasses = false, mood = "idle" }) {
   return (
-    <span className={`${styles.mascot} ${styles[`mascot_${mood}`] || ""}`} aria-hidden="true">
-      <svg viewBox="0 0 120 112" className={styles.mascotBody}>
-        <path
-          fill="#ff4b6e"
-          d="M60 104C22 74 5 54 5 33 5 15 19 4 34 4c12 0 21 6 26 17C65 10 74 4 86 4c15 0 29 11 29 29 0 21-17 41-55 71z"
-        />
-        <path fill="#ff7d96" d="M24 20c5-7 14-9 20-6-8 1-15 6-18 14-2-2-3-5-2-8z" />
-        <circle cx="30" cy="58" r="7" fill="#ff8fa5" />
-        <circle cx="90" cy="58" r="7" fill="#ff8fa5" />
-        <g className={styles.eyes}>
-          <circle cx="43" cy="42" r="11.5" fill="#fff" />
-          <circle cx="77" cy="42" r="11.5" fill="#fff" />
-          <circle cx="45" cy="44" r="5.5" fill="#3c2a30" />
-          <circle cx="79" cy="44" r="5.5" fill="#3c2a30" />
-          <circle cx="47" cy="42" r="1.8" fill="#fff" />
-          <circle cx="81" cy="42" r="1.8" fill="#fff" />
+    <span className={`${styles.mascot} ${styles[`mood_${mood}`] || ""}`} aria-hidden="true">
+      <svg viewBox="0 0 144 126" className={styles.mascotBody}>
+        <g className={styles.armL}>
+          <path d="M32 72L13 59" stroke="#fff8ec" strokeWidth="18" strokeLinecap="round" />
+          <path d="M32 72L13 59" stroke="#ff4b6e" strokeWidth="10" strokeLinecap="round" />
         </g>
-        <path
-          className={styles.mouth}
-          d="M50 62q10 11 20 0"
-          fill="none"
-          stroke="#7a1626"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        {glasses && (
-          <g className={styles.glasses}>
-            <path
-              fill="#16161a"
-              d="M24 33h32v10c0 7-5 12-12 12h-8c-7 0-12-5-12-12zM64 33h32v10c0 7-5 12-12 12h-8c-7 0-12-5-12-12z"
-            />
-            <rect x="20" y="33" width="80" height="5" rx="2" fill="#16161a" />
-            <path fill="#fff" opacity="0.5" d="M30 38h9l-5 9h-6zM70 38h9l-5 9h-6z" />
+        <g className={styles.armR}>
+          <path d="M112 72l19-13" stroke="#fff8ec" strokeWidth="18" strokeLinecap="round" />
+          <path d="M112 72l19-13" stroke="#ff4b6e" strokeWidth="10" strokeLinecap="round" />
+        </g>
+        <g transform="translate(12 8)">
+          <path
+            fill="#ff4b6e"
+            stroke="#fff8ec"
+            strokeWidth="7"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+            d="M60 104C22 74 5 54 5 33 5 15 19 4 34 4c12 0 21 6 26 17C65 10 74 4 86 4c15 0 29 11 29 29 0 21-17 41-55 71z"
+          />
+          <path fill="#ff8fa5" d="M24 20c5-7 14-9 20-6-8 1-15 6-18 14-2-2-3-5-2-8z" />
+          <circle cx="29" cy="59" r="7" fill="#ff8fa5" />
+          <circle cx="91" cy="59" r="7" fill="#ff8fa5" />
+          <g className={styles.eyes}>
+            <circle cx="43" cy="42" r="11.5" fill="#fff" />
+            <circle cx="77" cy="42" r="11.5" fill="#fff" />
+            <g className={styles.pupils}>
+              <circle cx="44" cy="43" r="5.5" fill="#3c2a30" />
+              <circle cx="78" cy="43" r="5.5" fill="#3c2a30" />
+              <circle cx="46" cy="41" r="1.8" fill="#fff" />
+              <circle cx="80" cy="41" r="1.8" fill="#fff" />
+            </g>
           </g>
-        )}
+          <path
+            className={styles.smile}
+            d="M50 62q10 11 20 0"
+            fill="none"
+            stroke="#7a1626"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <ellipse className={styles.mouthOpen} cx="60" cy="66" rx="7.5" ry="6.5" fill="#7a1626" />
+          {glasses && (
+            <g className={styles.glasses}>
+              <path
+                fill="#16161a"
+                d="M24 33h32v10c0 7-5 12-12 12h-8c-7 0-12-5-12-12zM64 33h32v10c0 7-5 12-12 12h-8c-7 0-12-5-12-12z"
+              />
+              <rect x="20" y="33" width="80" height="5" rx="2" fill="#16161a" />
+              <path fill="#fff" opacity="0.5" d="M30 38h9l-5 9h-6zM70 38h9l-5 9h-6z" />
+            </g>
+          )}
+        </g>
       </svg>
       <span className={styles.mascotShadow} />
     </span>
@@ -120,15 +138,36 @@ function Hitmarker({ style }) {
   );
 }
 
+function SpeakerIcon({ off = false }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z" />
+      {off ? (
+        <path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M16 9l5 6M21 9l-5 6" />
+      ) : (
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          d="M16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10"
+        />
+      )}
+    </svg>
+  );
+}
+
 export default function Show() {
-  const [stage, setStage] = useState("start"); // start | lesson | scope | mlg | answer | final
-  const [placed, setPlaced] = useState(0);
-  const [bubble, setBubble] = useState("");
-  const [glasses, setGlasses] = useState(false);
+  const [stage, setStage] = useState("start"); // start | intro | scope | mlg | final
+  const [shown, setShown] = useState(0);
+  const [lockVisible, setLockVisible] = useState(false);
   const [lockShake, setLockShake] = useState(false);
+  const [solved, setSolved] = useState(false);
+  const [bubble, setBubble] = useState("");
+  const [mood, setMood] = useState("idle");
+  const [glasses, setGlasses] = useState(false);
   const [scopePhase, setScopePhase] = useState("search"); // search | locked | snap
   const [spin, setSpin] = useState(false);
-  const [solved, setSolved] = useState(false);
   const [target, setTarget] = useState({ x: 0, y: 0, cx: 0, cy: 0 });
   const [muted, setMuted] = useState(false);
 
@@ -143,57 +182,75 @@ export default function Show() {
 
   useEffect(() => clearTimers, []);
 
-  const say = useCallback((text) => {
-    setBubble(text);
-    for (let i = 0; i < text.length; i += 2) sfx.tick(i * 0.028);
-  }, []);
-
   const start = useCallback(() => {
     unlock();
     clearTimers();
     const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    setPlaced(0);
-    setBubble("");
-    setGlasses(false);
+    // The mascot talks while a line types itself, then settles into `after`.
+    const say = (text, after) => {
+      setBubble(text);
+      setMood("talk");
+      for (let i = 0; i < text.length; i += 2) sfx.tick(i * 0.028);
+      at(text.length * 28 + 250, () => setMood(after));
+    };
+
+    setShown(0);
+    setLockVisible(false);
     setLockShake(false);
+    setSolved(false);
+    setBubble("");
+    setMood("idle");
+    setGlasses(false);
     setScopePhase("search");
     setSpin(false);
-    setSolved(false);
     sfx.pop();
 
     if (reduced) {
+      setShown(WORD_COUNT);
+      setLockVisible(true);
+      setSolved(true);
+      setGlasses(true);
       setStage("final");
       sfx.fanfare(0.1);
       return;
     }
 
-    setStage("lesson");
+    setStage("intro");
 
-    // 1. The lesson: the sentence builds itself, one tile at a time.
-    at(T.firstBubble, () => say("Remets la phrase dans l’ordre."));
-    WORDS.forEach((_, i) => {
-      at(T.firstTile + i * T.tileEvery, () => {
-        setPlaced(i + 1);
+    // 1. The mascot says hello and the sentence arrives word by word.
+    at(T.hello, () => {
+      say("Coucou toi.", "wave");
+      sfx.ding(0.05, 2);
+    });
+    at(T.intro, () => say("J’ai un message pour toi.", "idle"));
+    for (let i = 0; i < WORD_COUNT; i++) {
+      at(T.firstWord + i * T.wordEvery, () => {
+        setShown(i + 1);
+        setMood("look");
         sfx.ding(0, i);
       });
+    }
+    at(T.lockAppears, () => {
+      setLockVisible(true);
+      sfx.clack();
     });
-    at(T.lockedTry, () => {
+    at(T.lockRefuses, () => {
+      setLockShake(true);
+      setMood("shock");
+      sfx.buzz();
+    });
+    at(T.oops, () => say("Oups. Le dernier mot est verrouillé.", "shock"));
+    at(T.lockRefuses + 1500, () => setLockShake(false));
+    at(T.lockRefuses + 1600, () => {
       setLockShake(true);
       sfx.buzz();
     });
-    at(T.secondBubble, () => say("Hmm. Le dernier mot est verrouillé."));
-    at(T.lockedTry + 1900, () => {
-      setLockShake(false);
-    });
-    at(T.lockedTry + 2000, () => {
-      setLockShake(true);
-      sfx.buzz();
-    });
-    at(T.thirdBubble, () => say("Bouge pas. Je gère."));
+    at(T.onIt, () => say("Bouge pas. Je gère.", "idle"));
     at(T.glasses, () => {
       setGlasses(true);
+      setMood("cool");
       sfx.slide();
       sfx.clack(0.32);
     });
@@ -240,17 +297,14 @@ export default function Show() {
       if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
     });
 
-    // 4. Calm again: right answer, then the final screen.
-    at(T.answer, () => {
-      setStage("answer");
-      say("Trop facile.");
-      sfx.correct(0.15);
-    });
+    // 4. Calm again: the full sentence stays on screen.
     at(T.final, () => {
       setStage("final");
+      setMood("jump");
+      setBubble("De rien.");
       sfx.fanfare(0.1);
     });
-  }, [say]);
+  }, []);
 
   const toggleMute = () => {
     setMuted((m) => {
@@ -259,14 +313,14 @@ export default function Show() {
     });
   };
 
-  const inScene = stage === "lesson" || stage === "scope" || stage === "mlg" || stage === "answer";
-  const progress = stage === "answer" || stage === "final" ? 100 : ((placed + (solved ? 1 : 0)) / 6) * 100;
   const vars = {
     "--ox": `${target.x}px`,
     "--oy": `${target.y}px`,
     "--tx": `${target.cx}px`,
     "--ty": `${target.cy}px`,
   };
+
+  let wordIndex = 0;
 
   return (
     <main ref={rootRef} className={styles.root} style={vars}>
@@ -277,127 +331,86 @@ export default function Show() {
           onClick={toggleMute}
           aria-label={muted ? "Remettre le son" : "Couper le son"}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z" />
-            {muted ? (
-              <path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M16 9l5 6M21 9l-5 6" />
-            ) : (
-              <path
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                d="M16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10"
-              />
-            )}
-          </svg>
+          <SpeakerIcon off={muted} />
         </button>
       )}
 
       {stage === "start" && (
         <section className={styles.start}>
-          <Mascot mood="idle" />
-          <p className={styles.kicker}>Leçon du jour</p>
-          <h1 className={styles.startTitle}>Trouve ta surprise</h1>
+          <Mascot mood="wave" />
+          <h1 className={styles.startTitle}>Tu as un message</h1>
           <button type="button" className={styles.cta} onClick={start}>
-            C’est parti
+            Ouvrir
           </button>
           <p className={styles.soundHint}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z" />
-              <path
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                d="M16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10"
-              />
-            </svg>
+            <SpeakerIcon />
             Monte le son
           </p>
         </section>
       )}
 
-      {inScene && (
+      {stage !== "start" && (
         <section
           className={[
             styles.scene,
             spin ? styles.sceneSpin : "",
             stage === "scope" && scopePhase === "snap" ? styles.sceneZoom : "",
             stage === "mlg" ? styles.sceneMlg : "",
+            stage === "final" ? styles.sceneFinal : "",
           ].join(" ")}
         >
-          <div className={styles.progress} aria-hidden="true">
-            <span className={styles.progressFill} style={{ width: `${Math.max(progress, 4)}%` }} />
-          </div>
+          {stage === "final" && <div className={styles.rays} aria-hidden="true" />}
 
           <div className={styles.coach}>
-            <Mascot glasses={glasses} mood={stage === "answer" ? "happy" : "idle"} />
-            <p className={styles.bubble}>{bubble && <Typed text={bubble} />}</p>
+            <Mascot glasses={glasses} mood={mood} />
+            <p className={`${styles.bubble} ${bubble ? "" : styles.bubbleEmpty}`}>
+              {bubble && <Typed text={bubble} />}
+            </p>
           </div>
 
-          <div className={styles.answer}>
-            {WORDS.slice(0, placed).map((word) => (
-              <span key={word} className={`${styles.tile} ${styles.tileIn}`}>
-                {word}
+          <p className={styles.sentence} aria-label={stage === "final" ? SENTENCE : undefined}>
+            {LINES.map((line, l) => (
+              <span key={l} className={styles.line} aria-hidden="true">
+                {line.map((word) => {
+                  const i = wordIndex++;
+                  return (
+                    <span key={word} className={`${styles.word} ${i < shown ? styles.wordIn : ""}`}>
+                      <span className={styles.wave} style={{ "--d": `${i * 0.12}s` }}>
+                        {word}
+                      </span>
+                    </span>
+                  );
+                })}
               </span>
             ))}
-            {solved ? (
-              <span className={`${styles.tile} ${styles.tileGold}`}>{LAST_WORD}</span>
-            ) : (
-              placed === WORDS.length && <span className={styles.slot} />
-            )}
-          </div>
-
-          <div className={styles.bank}>
-            {BANK_ORDER.map((i) => (
-              <span key={i} className={`${styles.tile} ${i < placed ? styles.tileUsed : ""}`}>
-                {WORDS[i]}
-              </span>
-            ))}
-            <span
-              ref={lockRef}
-              className={[
-                styles.tile,
-                styles.tileLocked,
-                lockShake ? styles.tileShake : "",
-                solved ? styles.tileUsed : "",
-              ].join(" ")}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M7 10V8a5 5 0 0110 0v2h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2zm2.5 0h5V8a2.5 2.5 0 00-5 0z"
-                />
-              </svg>
-              ???
-            </span>
-          </div>
-
-          <div className={styles.footer}>
-            {stage === "answer" ? (
-              <div className={styles.banner}>
-                <span className={styles.bannerIcon} aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5 12.5l4.5 4.5L19 7.5"
-                    />
+            <span className={`${styles.line} ${styles.keyLine}`} aria-hidden="true">
+              {solved ? (
+                <span className={styles.key}>
+                  {LAST_WORD}
+                  <svg className={styles.underline} viewBox="0 0 200 14" preserveAspectRatio="none">
+                    <path d="M3 9 C 45 2, 95 13, 140 6 S 190 5, 197 8" />
                   </svg>
                 </span>
-                <span>
-                  <strong>Bonne réponse !</strong>
-                  <em>+100 XP</em>
+              ) : (
+                <span
+                  ref={lockRef}
+                  className={[
+                    styles.lock,
+                    lockVisible ? styles.lockIn : "",
+                    lockShake ? styles.lockShake : "",
+                  ].join(" ")}
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      fill="currentColor"
+                      d="M7 10V8a5 5 0 0110 0v2h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2zm2.5 0h5V8a2.5 2.5 0 00-5 0z"
+                    />
+                  </svg>
+                  ???
                 </span>
-              </div>
-            ) : (
-              <span className={styles.ghostButton}>Vérifier</span>
-            )}
-          </div>
+              )}
+            </span>
+          </p>
         </section>
       )}
 
@@ -420,7 +433,7 @@ export default function Show() {
           <div className={styles.flash} />
           <div className={styles.shards}>
             {Array.from({ length: 10 }, (_, i) => (
-              <i key={i} style={{ "--a": `${i * 36 + 12}deg`, "--d": `${70 + (i % 3) * 38}px` }} />
+              <i key={i} style={{ "--a": `${i * 36 + 12}deg`, "--dist": `${70 + (i % 3) * 38}px` }} />
             ))}
           </div>
           {[0, 140, 280].map((delay, i) => (
@@ -443,7 +456,11 @@ export default function Show() {
           {MLG_TEXTS.map((m, i) => (
             <p
               key={m.text}
-              className={`${styles.mlgText} ${m.size === "big" ? styles.mlgBig : ""} ${m.size === "small" ? styles.mlgSmall : ""}`}
+              className={[
+                styles.mlgText,
+                m.size === "big" ? styles.mlgBig : "",
+                m.size === "small" ? styles.mlgSmall : "",
+              ].join(" ")}
               style={{
                 left: `${m.x}%`,
                 top: `${m.y}%`,
@@ -459,42 +476,9 @@ export default function Show() {
       )}
 
       {stage === "final" && (
-        <section className={styles.final}>
-          <div className={styles.burst} aria-hidden="true">
-            {Array.from({ length: 18 }, (_, i) => (
-              <i key={i} style={{ "--a": `${i * 20}deg`, "--d": `${110 + (i % 4) * 34}px` }} />
-            ))}
-          </div>
-          <Mascot glasses mood="jump" />
-          <h1 className={styles.sentence} aria-label={SENTENCE}>
-            <span aria-hidden="true" style={{ animationDelay: "0.5s" }}>
-              Une surprise t’attend
-            </span>
-            <span aria-hidden="true" style={{ animationDelay: "1.1s" }}>
-              sous ton
-            </span>
-            <strong aria-hidden="true" style={{ animationDelay: "1.7s" }}>
-              {LAST_WORD}
-            </strong>
-          </h1>
-          <ul className={styles.stats}>
-            <li className={styles.statGold} style={{ animationDelay: "2.5s" }}>
-              <span>Total XP</span>
-              <strong>+100</strong>
-            </li>
-            <li className={styles.statGreen} style={{ animationDelay: "2.7s" }}>
-              <span>Précision</span>
-              <strong>100 %</strong>
-            </li>
-            <li className={styles.statRed} style={{ animationDelay: "2.9s" }}>
-              <span>Quickscope</span>
-              <strong>360°</strong>
-            </li>
-          </ul>
-          <button type="button" className={styles.replay} onClick={start}>
-            Rejouer
-          </button>
-        </section>
+        <button type="button" className={styles.replay} onClick={start}>
+          Rejouer
+        </button>
       )}
     </main>
   );
