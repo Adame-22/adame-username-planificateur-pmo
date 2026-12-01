@@ -58,6 +58,7 @@
 .armR,
 .eyes,
 .pupils,
+.smile,
 .mouthOpen,
 .glasses {
   transform-box: fill-box;
@@ -136,6 +137,52 @@
 
 .mood_shock .armR {
   transform: rotate(-50deg);
+}
+
+/* Yeux de chat potté. */
+.mood_plead .eyes {
+  animation: none;
+  transform: scale(1.12);
+}
+
+.mood_plead .pupils {
+  transform: scale(1.45);
+}
+
+.mood_plead .armL {
+  transform: rotate(35deg);
+}
+
+.mood_plead .armR {
+  transform: rotate(-35deg);
+}
+
+.mood_plead .mascotBody {
+  animation: plead 0.9s ease-in-out infinite;
+}
+
+@keyframes plead {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-3px);
+  }
+}
+
+/* Blasée. */
+.mood_flat .eyes {
+  animation: none;
+  transform: scaleY(0.42);
+}
+
+.mood_flat .smile {
+  transform: scaleY(0.08);
+}
+
+.mood_flat .mascotBody {
+  animation: none;
 }
 
 .mood_cool .mascotBody {
@@ -702,13 +749,31 @@
 
 .lockIn {
   opacity: 1;
+}
+
+.lockWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.fx_pop {
   animation: lockPop 0.5s cubic-bezier(0.2, 1.9, 0.4, 1);
 }
 
-.lockIn.lockShake {
+.fx_shake {
   border-color: #ff6b6b;
   color: #ff6b6b;
   animation: lockShake 0.5s ease-in-out;
+}
+
+.fx_bonk {
+  animation: lockBonk 0.3s ease-out;
+}
+
+.fx_no {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+  animation: lockNo 0.8s ease-in-out;
 }
 
 @keyframes lockPop {
@@ -737,6 +802,202 @@
   }
   80% {
     transform: translateX(-3px);
+  }
+}
+
+@keyframes lockBonk {
+  0% {
+    transform: scale(1.12, 0.7) translateY(6px);
+  }
+  55% {
+    transform: scale(0.96, 1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Le cadenas fait « non » de la tête. */
+@keyframes lockNo {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(14deg);
+  }
+  60% {
+    transform: rotate(-12deg);
+  }
+  80% {
+    transform: rotate(10deg);
+  }
+}
+
+/* Plan A : la clé arrive, force trois fois, casse et tombe. */
+.propKey {
+  position: absolute;
+  left: 96%;
+  top: 50%;
+  width: 0.9em;
+  margin-top: -0.2em;
+  overflow: visible;
+  transform-origin: 0% 50%;
+  animation: keyAct 3.3s ease-in-out forwards;
+}
+
+@keyframes keyAct {
+  0% {
+    opacity: 0;
+    transform: translateX(70vw) rotate(180deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(0) rotate(0);
+  }
+  26% {
+    transform: translateX(0) rotate(-16deg);
+  }
+  32% {
+    transform: translateX(0) rotate(14deg);
+  }
+  38% {
+    transform: translateX(0) rotate(-16deg);
+  }
+  44% {
+    transform: translateX(0) rotate(14deg);
+  }
+  50% {
+    transform: translateX(0) rotate(-16deg);
+  }
+  58% {
+    transform: translateX(0) rotate(8deg);
+  }
+  66% {
+    opacity: 1;
+    transform: translateX(0) rotate(70deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, 46vh) rotate(260deg);
+  }
+}
+
+/* Plan B : le marteau tape trois fois puis s'envole. */
+.propHammer {
+  position: absolute;
+  left: 58%;
+  bottom: 55%;
+  width: 1em;
+  overflow: visible;
+  transform-origin: 84% 90%;
+  animation: hammerAct 3.5s linear forwards;
+}
+
+@keyframes hammerAct {
+  0% {
+    opacity: 0;
+    transform: translate(40vw, -30vh) rotate(60deg);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(40deg);
+  }
+  18% {
+    transform: rotate(48deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5);
+  }
+  20% {
+    transform: rotate(-28deg);
+  }
+  30% {
+    transform: rotate(48deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5);
+  }
+  40% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(52deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5);
+  }
+  60% {
+    transform: rotate(-28deg);
+  }
+  77% {
+    opacity: 1;
+    transform: rotate(30deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-62vw, -44vh) rotate(-760deg);
+  }
+}
+
+/* Plan D : la barre de piratage. */
+.hack {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5vh;
+  width: min(78vw, 300px);
+  translate: -50% 0;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: rgba(10, 4, 6, 0.72);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: none;
+  color: #7dff5a;
+  animation: popIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.hackLabel {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.hackBar {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(125, 255, 90, 0.18);
+  overflow: hidden;
+}
+
+.hackBar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #7dff5a;
+  transition: width 0.08s linear;
+}
+
+.hackError {
+  color: #ff5a5a;
+  animation: hackError 0.45s ease-in-out 2;
+}
+
+.hackError .hackBar {
+  background: rgba(255, 90, 90, 0.25);
+}
+
+.hackError .hackBar i {
+  transition: width 0.5s ease-in;
+}
+
+@keyframes hackError {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
   }
 }
 
@@ -1010,7 +1271,7 @@
 }
 
 .scope_search {
-  animation: scopeSearch 3.2s ease-in-out both;
+  animation: scopeSearch 4.6s ease-in-out both;
 }
 
 .scope_locked,
@@ -1020,21 +1281,27 @@
 
 @keyframes scopeSearch {
   0% {
-    transform: translate(-30vw, -28vh);
+    transform: translate(-30vw, -30vh);
   }
-  18% {
-    transform: translate(26vw, -18vh);
+  12% {
+    transform: translate(26vw, -22vh);
+  }
+  24% {
+    transform: translate(-24vw, -8vh);
   }
   36% {
-    transform: translate(-22vw, 6vh);
+    transform: translate(22vw, 2vh);
   }
-  54% {
-    transform: translate(24vw, -4vh);
+  48% {
+    transform: translate(-18vw, 14vh);
   }
-  72% {
-    transform: translate(-14vw, 30vh);
+  60% {
+    transform: translate(26vw, 30vh);
   }
-  88% {
+  74% {
+    transform: translate(-24vw, 32vh);
+  }
+  90% {
     transform: translate(calc(var(--tx) + 9vw), calc(var(--ty) - 6vh));
   }
   100% {
@@ -1205,6 +1472,113 @@
   paint-order: stroke fill;
   --rot: -8deg;
   animation: mlgText 0.65s ease-out both;
+}
+
+/* --- Le ralenti --- */
+
+.sceneReplay {
+  filter: saturate(0.55) contrast(1.08);
+}
+
+.replayLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.16) 0 2px,
+    transparent 2px 5px
+  );
+  animation: scan 0.6s linear infinite;
+}
+
+@keyframes scan {
+  to {
+    background-position: 0 5px;
+  }
+}
+
+.lensSlow {
+  animation: lensSlow 3s cubic-bezier(0.3, 0, 0.7, 1) forwards;
+}
+
+@keyframes lensSlow {
+  from {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+}
+
+.replayBadge,
+.replaySpeed {
+  position: absolute;
+  z-index: 4;
+  top: calc(16px + env(safe-area-inset-top));
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 6px #000;
+}
+
+.replayBadge {
+  left: 16px;
+  font-size: 15px;
+  animation: hudBlink 1s steps(2) infinite;
+}
+
+.replayBadge::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #ff3b3b;
+}
+
+.replaySpeed {
+  right: 62px;
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.flashSoft {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  opacity: 0;
+  animation: flashSoft 1.4s ease-out;
+}
+
+@keyframes flashSoft {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.replayLayer .hit {
+  z-index: 4;
 }
 
 /* --- Le montage à l'ancienne --- */

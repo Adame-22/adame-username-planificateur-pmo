@@ -124,6 +124,38 @@ export const sfx = {
     tone(2637, 0.14, { gain: 0.07, at: at + 0.07 });
   },
 
+  click: (at = 0) => {
+    tone(1500, 0.03, { type: "square", gain: 0.06, at });
+    noise(0.03, { gain: 0.15, at, type: "highpass", freq: 3000 });
+  },
+  crack: (at = 0) => {
+    noise(0.16, { gain: 0.55, at, type: "highpass", freq: 1800 });
+    tone(520, 0.2, { type: "sawtooth", gain: 0.14, at, to: 90 });
+  },
+  bonk: (at = 0) => {
+    tone(230, 0.16, { type: "square", gain: 0.2, at, to: 95 });
+    noise(0.07, { gain: 0.35, at, freq: 900 });
+  },
+  error: (at = 0) => {
+    tone(160, 0.22, { type: "sawtooth", gain: 0.16, at });
+    tone(110, 0.5, { type: "sawtooth", gain: 0.16, at: at + 0.24 });
+  },
+  ring: (at = 0) => {
+    for (const t of [0, 0.42]) {
+      tone(440, 0.3, { gain: 0.09, at: at + t });
+      tone(480, 0.3, { gain: 0.09, at: at + t });
+    }
+  },
+  rewind: (at = 0) => {
+    tone(1400, 0.5, { type: "sawtooth", gain: 0.07, at, to: 220, attack: 0.05 });
+    noise(0.5, { gain: 0.16, at, type: "bandpass", freq: 3500, to: 500, q: 1.4 });
+  },
+  slowShot: (at = 0) => {
+    noise(1.7, { gain: 0.8, at, freq: 2200, to: 120, attack: 0.03 });
+    tone(85, 1.5, { gain: 0.8, at, to: 24, attack: 0.03 });
+    noise(0.3, { gain: 0.3, at: at + 0.12, type: "bandpass", freq: 900, q: 2 });
+  },
+
   // Sniper
   count: (n, at = 0) => tone(n === 1 ? 1320 : 880, 0.2, { type: "square", gain: 0.09, at }),
   bolt: (at = 0) => {
