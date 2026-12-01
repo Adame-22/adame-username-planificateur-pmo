@@ -12,23 +12,50 @@ const SENTENCE = "Une surprise t’attend sous ton oreiller.";
 // Timeline, in milliseconds after the start button is pressed.
 const T = {
   hello: 500,
-  intro: 2300,
-  firstWord: 4300,
-  wordEvery: 600,
-  lockAppears: 7400,
-  lockRefuses: 8000,
-  oops: 8200,
-  onIt: 10300,
-  glasses: 11100,
-  scope: 12300,
-  locked: 15500,
-  countdown: 15900,
+  you: 2400,
+  intro: 4000,
+  secret: 6200,
+  firstWord: 8000,
+  wordEvery: 750,
+  lockAppears: 12000,
+  lockRefuses: 12600,
+  oops: 12800,
+  // Plan A: the key
+  keySay: 15300,
+  keyIn: 16300,
+  keyBreak: 18500,
+  keyAfter: 19700,
+  // Plan B: the hammer
+  hammerSay: 21600,
+  hammerIn: 22600,
+  hammerFly: 25300,
+  ouch: 26100,
+  // Plan C: asking nicely
+  magicSay: 27500,
+  please: 28900,
+  lockNo: 30300,
+  rude: 31200,
+  // Plan D: hacking
+  hackSay: 32600,
+  hackStart: 33700,
+  hackError: 37700,
+  hackGone: 38900,
+  dots: 39100,
+  // Plan E: the pro
+  serious: 40500,
+  glasses: 42000,
+  pro: 43000,
+  scope: 44600,
+  locked: 49200,
+  countdown: 49600,
   countEvery: 600,
-  bolt: 17500,
-  spin: 17800,
-  snap: 18500,
-  bang: 18700,
-  final: 22600,
+  bolt: 51400,
+  spin: 51700,
+  snap: 52400,
+  bang: 52600,
+  replay: 56600,
+  replayBang: 59600,
+  final: 61400,
 };
 
 const MLG_TEXTS = [
@@ -190,7 +217,10 @@ export default function Show() {
   const [stage, setStage] = useState("start"); // start | intro | scope | mlg | final
   const [shown, setShown] = useState(0);
   const [lockVisible, setLockVisible] = useState(false);
-  const [lockShake, setLockShake] = useState(false);
+  const [lockFx, setLockFx] = useState(""); // pop | shake | bonk | no
+  const [prop, setProp] = useState(null); // key | hammer
+  const [hack, setHack] = useState(null); // { pct, error }
+  const [replayHit, setReplayHit] = useState(false);
   const [solved, setSolved] = useState(false);
   const [bubble, setBubble] = useState("");
   const [mood, setMood] = useState("idle");
@@ -228,9 +258,18 @@ export default function Show() {
       at(text.length * 28 + 250, () => setMood(after));
     };
 
+    // One-shot animation on the locked word.
+    const lockEffect = (name, ms) => {
+      setLockFx(name);
+      at(ms, () => setLockFx(""));
+    };
+
     setShown(0);
     setLockVisible(false);
-    setLockShake(false);
+    setLockFx("");
+    setProp(null);
+    setHack(null);
+    setReplayHit(false);
     setSolved(false);
     setBubble("");
     setMood("idle");
@@ -262,10 +301,12 @@ export default function Show() {
       sfx.ding(0.05, 2);
       sfx.sparkle(0.3);
     });
-    at(T.intro, () => {
+    at(T.you, () => {
       setHearts(false);
-      say("J’ai un message pour toi.", "idle");
+      say("Oui, toi.", "wave");
     });
+    at(T.intro, () => say("J’ai un message pour toi.", "idle"));
+    at(T.secret, () => say("Top secret.", "look"));
     for (let i = 0; i < WORD_COUNT; i++) {
       at(T.firstWord + i * T.wordEvery, () => {
         setShown(i + 1);
@@ -276,39 +317,116 @@ export default function Show() {
     }
     at(T.lockAppears, () => {
       setLockVisible(true);
+      lockEffect("pop", 600);
       sfx.clack();
     });
     at(T.lockRefuses, () => {
-      setLockShake(true);
+      lockEffect("shake", 500);
       setMood("shock");
       sfx.buzz();
     });
     at(T.oops, () => say("Oups. Le dernier mot est verrouillé.", "shock"));
-    at(T.lockRefuses + 1500, () => setLockShake(false));
-    at(T.lockRefuses + 1600, () => {
-      setLockShake(true);
-      sfx.buzz();
+
+    // 2. Plan A: a key. It jiggles three times, then snaps.
+    at(T.keySay, () => say("Attends, j’ai la clé.", "idle"));
+    at(T.keyIn, () => {
+      setProp("key");
+      setMood("look");
+      sfx.slide();
     });
-    at(T.onIt, () => say("Bouge pas. Je gère.", "idle"));
+    [800, 1200, 1600].forEach((ms) => at(T.keyIn + ms, () => sfx.click()));
+    at(T.keyBreak, () => {
+      lockEffect("shake", 500);
+      setMood("shock");
+      sfx.crack();
+    });
+    at(T.keyAfter, () => {
+      setProp(null);
+      say("…Elle était neuve.", "flat");
+    });
+
+    // 3. Plan B: a hammer. Three hits, then the hammer flies off.
+    at(T.hammerSay, () => say("Bon. Le marteau.", "idle"));
+    at(T.hammerIn, () => {
+      setProp("hammer");
+      setMood("look");
+      sfx.slide();
+    });
+    [700, 1400, 2100].forEach((ms) =>
+      at(T.hammerIn + ms, () => {
+        lockEffect("bonk", 300);
+        sfx.bonk();
+        if (navigator.vibrate) navigator.vibrate(30);
+      }),
+    );
+    at(T.hammerFly, () => {
+      sfx.whoosh();
+      sfx.boing(0.45);
+    });
+    at(T.ouch, () => {
+      setProp(null);
+      say("Aïe.", "shock");
+    });
+
+    // 4. Plan C: asking nicely. The lock says no.
+    at(T.magicSay, () => say("Le mot magique, alors.", "idle"));
+    at(T.please, () => {
+      say("S’il te plaît…", "plead");
+      sfx.sparkle(0.2);
+    });
+    at(T.lockNo, () => {
+      lockEffect("no", 800);
+      sfx.buzz();
+      sfx.buzz(0.4);
+    });
+    at(T.rude, () => say("Sympa.", "flat"));
+
+    // 5. Plan D: hacking. 99 %, then an error.
+    at(T.hackSay, () => say("Dernière idée : le piratage.", "idle"));
+    at(T.hackStart, () => {
+      setHack({ pct: 0, error: false });
+      setMood("look");
+    });
+    for (let k = 1; k <= 33; k++) {
+      at(T.hackStart + k * 75, () => {
+        setHack({ pct: Math.min(99, k * 3), error: false });
+        sfx.tick();
+      });
+    }
+    at(T.hackError, () => {
+      setHack({ pct: 99, error: true });
+      lockEffect("no", 800);
+      setMood("shock");
+      sfx.error();
+    });
+    at(T.hackGone, () => setHack(null));
+    at(T.dots, () => say("…", "flat"));
+
+    // 6. Plan E: sunglasses on, call a pro.
+    at(T.serious, () => say("OK. Fini de rigoler.", "flat"));
     at(T.glasses, () => {
       setGlasses(true);
       setMood("cool");
       sfx.slide();
       sfx.clack(0.32);
     });
+    at(T.pro, () => {
+      say("J’appelle un pro.", "cool");
+      sfx.ring(0.7);
+    });
 
-    // 2. The sniper: search, lock, 360, quickscope.
+    // 7. The sniper: search, lock, countdown, 360, quickscope.
     at(T.scope, () => {
       const root = rootRef.current.getBoundingClientRect();
       const lock = lockRef.current.getBoundingClientRect();
       const x = lock.left + lock.width / 2 - root.left;
       const y = lock.top + lock.height / 2 - root.top;
       setTarget({ x, y, cx: x - root.width / 2, cy: y - root.height / 2 });
-      setLockShake(false);
+      setLockFx("");
       setStage("scope");
       sfx.whoosh();
-      for (let t = 0.1; t < 3.1; t += 0.5) sfx.beep(t);
-      [0.2, 0.9, 1.5, 2.0, 2.4, 2.75, 3.0].forEach((t) => sfx.thump(t));
+      for (let t = 0.1; t < 4.5; t += 0.5) sfx.beep(t);
+      [0.2, 1.0, 1.7, 2.3, 2.8, 3.25, 3.65, 4.0, 4.3].forEach((t) => sfx.thump(t));
     });
     at(T.locked, () => {
       setScopePhase("locked");
@@ -333,7 +451,7 @@ export default function Show() {
       setScopePhase("snap");
     });
 
-    // 3. Bang, then the old-school montage chaos.
+    // 8. Bang, then the old-school montage chaos.
     at(T.bang, () => {
       setStage("mlg");
       setSolved(true);
@@ -349,13 +467,30 @@ export default function Show() {
       if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
     });
 
-    // 4. Calm again: the full sentence stays on screen.
+    // 9. Slow-motion replay of the shot.
+    at(T.replay, () => {
+      setStage("replay");
+      setSolved(false);
+      setReplayHit(false);
+      sfx.rewind();
+    });
+    at(T.replayBang, () => {
+      setSolved(true);
+      setReplayHit(true);
+      sfx.slowShot();
+      if (navigator.vibrate) navigator.vibrate(200);
+    });
+
+    // 10. Calm again: the full sentence stays on screen, the mascot wraps up.
     at(T.final, () => {
       setStage("final");
       setMood("jump");
       setBubble("De rien.");
       sfx.fanfare(0.1);
     });
+    at(T.final + 3600, () => say("Allez, file voir.", "jump"));
+    at(T.final + 7400, () => say("T’es encore là…", "flat"));
+    at(T.final + 11000, () => say("L’oreiller. Maintenant.", "cool"));
   }, []);
 
   // On the final screen, every tap throws a little burst of hearts.
@@ -422,6 +557,7 @@ export default function Show() {
             stage === "scope" && scopePhase === "snap" ? styles.sceneZoom : "",
             stage === "mlg" ? styles.sceneMlg : "",
             stage === "final" ? styles.sceneFinal : "",
+            stage === "replay" ? styles.sceneReplay : "",
           ].join(" ")}
         >
           <div className={styles.glows} aria-hidden="true">
@@ -491,24 +627,60 @@ export default function Show() {
                   </svg>
                 </span>
               ) : (
-                <span
-                  ref={lockRef}
-                  className={[
-                    styles.lock,
-                    lockVisible ? styles.lockIn : "",
-                    lockShake ? styles.lockShake : "",
-                  ].join(" ")}
-                >
-                  <svg viewBox="0 0 24 24">
-                    <path
-                      fill="currentColor"
-                      d="M7 10V8a5 5 0 0110 0v2h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2zm2.5 0h5V8a2.5 2.5 0 00-5 0z"
-                    />
-                  </svg>
-                  ???
+                <span className={styles.lockWrap}>
+                  <span
+                    ref={lockRef}
+                    className={[
+                      styles.lock,
+                      lockVisible ? styles.lockIn : "",
+                      lockFx ? styles[`fx_${lockFx}`] : "",
+                    ].join(" ")}
+                  >
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        fill="currentColor"
+                        d="M7 10V8a5 5 0 0110 0v2h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2zm2.5 0h5V8a2.5 2.5 0 00-5 0z"
+                      />
+                    </svg>
+                    ???
+                  </span>
+                  {prop === "key" && (
+                    <svg className={styles.propKey} viewBox="0 0 64 28">
+                      <g
+                        fill="none"
+                        stroke="#ffd27a"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="50" cy="14" r="9" />
+                        <path d="M41 14H6M6 14v9M17 14v7" />
+                      </g>
+                    </svg>
+                  )}
+                  {prop === "hammer" && (
+                    <svg className={styles.propHammer} viewBox="0 0 64 64">
+                      <path d="M54 58L24 24" stroke="#c98a4b" strokeWidth="7" strokeLinecap="round" />
+                      <g transform="rotate(-45 22 22)">
+                        <rect x="4" y="12" width="36" height="20" rx="4" fill="#e3e3ea" />
+                        <rect x="4" y="12" width="9" height="20" rx="3" fill="#b9b9c4" />
+                      </g>
+                    </svg>
+                  )}
                 </span>
               )}
             </span>
+            {hack && (
+              <span className={`${styles.hack} ${hack.error ? styles.hackError : ""}`} aria-hidden="true">
+                <span className={styles.hackLabel}>
+                  {hack.error ? "Erreur : accès refusé" : "Piratage en cours…"}
+                  <b>{hack.error ? "" : `${hack.pct} %`}</b>
+                </span>
+                <span className={styles.hackBar}>
+                  <i style={{ width: `${hack.error ? 0 : hack.pct}%` }} />
+                </span>
+              </span>
+            )}
           </p>
         </section>
       )}
@@ -529,6 +701,27 @@ export default function Show() {
             </p>
           )}
           {spin && <p className={styles.spinLabel}>360°</p>}
+        </div>
+      )}
+
+      {stage === "replay" && (
+        <div className={styles.replayLayer} aria-hidden="true">
+          <div className={styles.scanlines} />
+          <div className={`${styles.scopeMove} ${styles.scope_locked}`}>
+            <div className={`${styles.scopeLens} ${styles.lensSlow}`}>
+              <i className={styles.scopeDot} />
+            </div>
+          </div>
+          <p className={styles.replayBadge}>Ralenti</p>
+          <p className={styles.replaySpeed}>x0.25</p>
+          {replayHit && (
+            <>
+              <div className={styles.flashSoft} />
+              <Hitmarker
+                style={{ left: "var(--ox)", top: "var(--oy)", animationDuration: "1.4s", width: 72, height: 72, margin: -36 }}
+              />
+            </>
+          )}
         </div>
       )}
 
