@@ -84,7 +84,7 @@ export default function NoelPage() {
         <p className={`${styles.text} ${styles.reveal}`}>
           Il n&apos;a pas pris la cheminée. Il a pris l&apos;escalier, il a filé droit
           dans la chambre, et il t&apos;a laissé un petit quelque chose…{" "}
-          <strong>dans le lit.</strong>
+          <strong>sous ton oreiller.</strong>
         </p>
 
         <p className={`${styles.text} ${styles.reveal}`}>

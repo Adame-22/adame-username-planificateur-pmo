@@ -24,7 +24,7 @@ export default function Gift() {
       {open ? (
         <p className={styles.giftReveal}>
           <span className={styles.giftRevealLabel}>Indice</span>
-          Sous la couette. Tenue exigée&nbsp;: aucune.
+          Va soulever ton oreiller. Tenue exigée&nbsp;: aucune.
         </p>
       ) : (
         <p className={styles.giftHint}>Touche le paquet</p>
