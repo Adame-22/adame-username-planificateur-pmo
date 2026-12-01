@@ -293,7 +293,7 @@
   justify-content: space-between;
   gap: 14px;
   min-height: 132px;
-  padding: 12px 10px;
+  padding: 12px 12px 30px;
   background: linear-gradient(160deg, #5d6470, #2e333b);
   text-align: center;
 }
@@ -407,8 +407,8 @@
 
 @keyframes zoomPunch {
   0%, 55%, 100% { transform: scale(1); }
-  62% { transform: scale(1.22); }
-  70% { transform: scale(1.12); }
+  62% { transform: scale(1.12); }
+  70% { transform: scale(1.06); }
 }
 
 @keyframes hotFlash {

@@ -74,7 +74,7 @@ export default function NoelPage() {
         </div>
 
         <h1 className={`${styles.title} ${styles.reveal}`}>
-          Cette année, le Père Noël vient… et pas que par la cheminée
+          Le Père Noël est passé plus tôt cette année
         </h1>
 
         <div className={`${styles.divider} ${styles.reveal}`} aria-hidden="true">
@@ -82,56 +82,30 @@ export default function NoelPage() {
         </div>
 
         <p className={`${styles.text} ${styles.reveal}`}>
-          J&apos;ai vu ta liste. Vilaine en janvier, vilaine en juillet, et en
-          novembre t&apos;as carrément battu des records. Le Père Noël a été
-          clair : pas de cadeau pour les filles sages. Ça tombe bien.
+          Il n&apos;a pas pris la cheminée. Il a pris l&apos;escalier, il a filé droit
+          dans la chambre, et il t&apos;a laissé un petit quelque chose…{" "}
+          <strong>dans le lit.</strong>
         </p>
 
         <p className={`${styles.text} ${styles.reveal}`}>
-          Oublie les chocolats : <strong>24 cases, 24 trucs qu&apos;on ne
-          fera jamais devant ta mère.</strong> Certaines se lisent, d&apos;autres
-          s&apos;essaient, et deux ou trois risquent de faire trembler les murs
-          (désolé les voisins).
-          <br />
-          Les lutins ont démissionné au 3ᵉ paquet. Le renne a demandé un arrêt
-          maladie.
+          Je ne te dis pas ce que c&apos;est. Je te dis juste que ça ne se range
+          pas sous le sapin, que ça se déballe lentement, et que ça va nous
+          occuper un bon moment.
         </p>
 
         <div className={`${styles.memes} ${styles.reveal}`}>
-          <figure className={`${styles.memeChoice} ${styles.gifAnimChoice}`}>
-            <span className={styles.gifBadge} aria-hidden="true">GIF</span>
-            <figcaption className={styles.memeHead}>Les calendriers de l&apos;Avent :</figcaption>
-            <div className={styles.memeRow}>
-              <span className={`${styles.memeTag} ${styles.memeNo}`}>Non</span>
-              <span>Un chocolat au lait par jour</span>
-            </div>
-            <div className={styles.memeRow}>
-              <span className={`${styles.memeTag} ${styles.memeYes}`}>Oui</span>
-              <span>Ton mec, livré tous les soirs, sans emballage</span>
-            </div>
-          </figure>
-
-          <figure className={styles.memeTweet}>
-            <span className={styles.gifBadge} aria-hidden="true">GIF</span>
-            <p>Personne :</p>
-            <p>Absolument personne :</p>
-            <p>
-              <strong>Le Père Noël le 1ᵉʳ décembre :</strong> « Bon. On ouvre
-              la case… et après, on ouvre autre chose. »
-              <span className={styles.cursor} aria-hidden="true" />
-            </p>
-          </figure>
-
           <figure className={`${styles.memeSplit} ${styles.gifAnimSplit}`}>
             <span className={styles.gifBadge} aria-hidden="true">GIF</span>
             <div className={styles.memePanel}>
               <span className={styles.memeCaption}>Ce que tu crois</span>
-              <span className={styles.memeBody}>Plein de paquets sous le sapin</span>
+              <span className={styles.memeBody}>Un lit pour dormir</span>
             </div>
             <div className={`${styles.memePanel} ${styles.memePanelHot}`}>
               <span className={styles.memeCaption}>La réalité</span>
               <span className={styles.memeBody}>
-                Un seul paquet. Et il est pas sous le sapin.
+                Dormir…
+                <br />
+                pas ce soir.
               </span>
             </div>
           </figure>
@@ -142,15 +116,14 @@ export default function NoelPage() {
         </div>
 
         <div className={`${styles.rule} ${styles.reveal}`}>
-          <span className={styles.ruleLabel}>La seule règle</span>
+          <span className={styles.ruleLabel}>Une seule consigne</span>
           <span>
-            Chaque soir, après la case, c&apos;est moi qui déballe. Le papier
-            cadeau, tu peux l&apos;enlever avant : ça ira plus vite.
+            Tu y vas. Tu ouvres. Et tu ne commences pas sans moi.
           </span>
         </div>
 
         <p className={`${styles.closing} ${styles.reveal}`}>
-          Joyeux décompte, mon amour. Échauffe-toi, la saison est longue.
+          Fais vite, mon amour. Je ne suis pas loin.
         </p>
 
         <p className={`${styles.signedBy} ${styles.reveal}`}>Signé</p>
