@@ -91,7 +91,7 @@
 @keyframes santaBob {
   0%,
   100% {
-    transform: translateY(0) rotate(-4deg);
+    transform: translateY(0) rotate(-2deg);
   }
   50% {
     transform: translateY(-5px) rotate(4deg);
@@ -142,19 +142,12 @@
   font-weight: 700;
 }
 
-.rules {
-  list-style: none;
-  margin: 22px 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-
 .rule {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  margin: 22px 0;
   padding: 13px 14px 14px;
   border-radius: 16px;
   background: rgba(143, 29, 44, 0.07);
@@ -184,15 +177,23 @@
   color: #8f1d2c;
 }
 
+.signedBy {
+  margin: 20px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a5735a;
+}
+
 .signature {
-  margin: 10px 8px 0 0;
+  margin: 0;
   font-family: var(--font-script), "Brush Script MT", cursive;
-  font-size: 36px;
-  line-height: 1.1;
+  font-size: 29px;
+  line-height: 1.15;
   color: #8f1d2c;
-  text-align: right;
-  transform: rotate(-4deg);
-  transform-origin: right center;
+  text-wrap: balance;
+  transform: rotate(-2deg);
 }
 
 /* --- Apparition progressive --- */
@@ -214,15 +215,18 @@
 .letter > .text:nth-of-type(2) {
   animation-delay: 1s;
 }
-.letter > .rules {
+.letter > .rule {
   animation-delay: 1.4s;
 }
 .letter > .closing {
   animation-delay: 1.9s;
 }
+.letter > .signedBy {
+  animation-delay: 2.3s;
+}
 .letter > .signature {
   animation-name: revealSignature;
-  animation-delay: 2.3s;
+  animation-delay: 2.6s;
 }
 
 @keyframes revealUp {
@@ -239,11 +243,11 @@
 @keyframes revealSignature {
   from {
     opacity: 0;
-    transform: translateY(10px) rotate(-4deg);
+    transform: translateY(10px) rotate(-2deg);
   }
   to {
     opacity: 1;
-    transform: translateY(0) rotate(-4deg);
+    transform: translateY(0) rotate(-2deg);
   }
 }
 

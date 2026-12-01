@@ -67,7 +67,7 @@ export default function NoelPage() {
         </div>
 
         <h1 className={`${styles.title} ${styles.reveal}`}>
-          Ho ho ho ma chérie 🎅
+          Alerte : tu es sur la liste des vilaines 😈
         </h1>
 
         <div className={`${styles.divider} ${styles.reveal}`} aria-hidden="true">
@@ -75,35 +75,37 @@ export default function NoelPage() {
         </div>
 
         <p className={`${styles.text} ${styles.reveal}`}>
-          Cette année, le Père Noël est d&apos;humeur coquine…
-          <br />
-          Il a regardé sa liste : tu n&apos;as pas été très sage. Et
-          franchement, il approuve 😏
+          Le Père Noël a vérifié sa liste deux fois : vilaine, vilaine et
+          encore vilaine. Résultat ? Pas de charbon cette année… juste une
+          punition à la hauteur 😏
         </p>
 
         <p className={`${styles.text} ${styles.reveal}`}>
-          Alors oublie les chocolats : voici{" "}
-          <strong>24 surprises à déballer</strong>, une par jour.
+          Oublie les chocolats : derrière chaque case se cache une surprise
+          qu&apos;on ne peut pas montrer à la famille.{" "}
+          <strong>24 jours, 24 envies</strong>, et pas une seule ne se
+          déguste toute seule.
           <br />
-          Les lutins ont refusé de les emballer, ils rougissaient trop.
+          Les lutins ont démissionné au 3ᵉ paquet. Ils ne veulent pas en
+          parler.
         </p>
 
-        <ul className={`${styles.rules} ${styles.reveal}`}>
-          <li className={styles.rule}>
-            <span className={styles.ruleLabel}>Règle n°1</span>
-            <span>on ouvre les cases ensemble.</span>
-          </li>
-          <li className={styles.rule}>
-            <span className={styles.ruleLabel}>Règle n°2</span>
-            <span>le Père Noël ne descend pas que par la cheminée 😈</span>
-          </li>
-        </ul>
+        <div className={`${styles.rule} ${styles.reveal}`}>
+          <span className={styles.ruleLabel}>La seule règle</span>
+          <span>
+            Chaque soir, après la case, c&apos;est toi que le Père Noël
+            déballe 🎁
+          </span>
+        </div>
 
         <p className={`${styles.closing} ${styles.reveal}`}>
           Joyeux décompte, mon amour ❤️
         </p>
 
-        <p className={`${styles.signature} ${styles.reveal}`}>Ton Adame</p>
+        <p className={`${styles.signedBy} ${styles.reveal}`}>Signé</p>
+        <p className={`${styles.signature} ${styles.reveal}`}>
+          celui qui va te faire crier « Ho ho ho » 😈
+        </p>
       </article>
     </main>
   );
