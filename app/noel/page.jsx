@@ -1,17 +1,10 @@
-import { Anton, Dancing_Script } from "next/font/google";
-import Gift from "./Gift";
+import { Dancing_Script } from "next/font/google";
 import styles from "./noel.module.css";
 
 const script = Dancing_Script({
   subsets: ["latin"],
   weight: ["700"],
   variable: "--font-script",
-});
-
-const meme = Anton({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-meme",
 });
 
 export const metadata = {
@@ -49,7 +42,7 @@ const SNOWFLAKES = [
 
 export default function NoelPage() {
   return (
-    <main className={`${styles.root} ${script.variable} ${meme.variable}`}>
+    <main className={`${styles.root} ${script.variable}`}>
       <div className={styles.snow} aria-hidden="true">
         {SNOWFLAKES.map((flake, i) => (
           <span
@@ -74,61 +67,15 @@ export default function NoelPage() {
         </div>
 
         <h1 className={`${styles.title} ${styles.reveal}`}>
-          Le Père Noël est passé plus tôt cette année
+          Une surprise t&apos;attend…
         </h1>
 
         <div className={`${styles.divider} ${styles.reveal}`} aria-hidden="true">
           <span />❄<span />
         </div>
 
-        <p className={`${styles.text} ${styles.reveal}`}>
-          Il n&apos;a pas pris la cheminée. Il a pris l&apos;escalier, il a filé droit
-          dans la chambre, et il t&apos;a laissé un petit quelque chose…{" "}
-          <strong>sous ton oreiller.</strong>
-        </p>
-
-        <p className={`${styles.text} ${styles.reveal}`}>
-          Je ne te dis pas ce que c&apos;est. Je te dis juste que ça ne se range
-          pas sous le sapin, que ça se déballe lentement, et que ça va nous
-          occuper un bon moment.
-        </p>
-
-        <div className={`${styles.memes} ${styles.reveal}`}>
-          <figure className={`${styles.memeSplit} ${styles.gifAnimSplit}`}>
-            <span className={styles.gifBadge} aria-hidden="true">GIF</span>
-            <div className={styles.memePanel}>
-              <span className={styles.memeCaption}>Ce que tu crois</span>
-              <span className={styles.memeBody}>Un lit pour dormir</span>
-            </div>
-            <div className={`${styles.memePanel} ${styles.memePanelHot}`}>
-              <span className={styles.memeCaption}>La réalité</span>
-              <span className={styles.memeBody}>
-                Dormir…
-                <br />
-                pas ce soir.
-              </span>
-            </div>
-          </figure>
-        </div>
-
-        <div className={`${styles.giftWrap} ${styles.reveal}`}>
-          <Gift />
-        </div>
-
-        <div className={`${styles.rule} ${styles.reveal}`}>
-          <span className={styles.ruleLabel}>Une seule consigne</span>
-          <span>
-            Tu y vas. Tu ouvres. Et tu ne commences pas sans moi.
-          </span>
-        </div>
-
         <p className={`${styles.closing} ${styles.reveal}`}>
-          Fais vite, mon amour. Je ne suis pas loin.
-        </p>
-
-        <p className={`${styles.signedBy} ${styles.reveal}`}>Signé</p>
-        <p className={`${styles.signature} ${styles.reveal}`}>
-          celui qui va te faire crier « Ho ho ho »… et pas que trois fois
+          sous ton oreiller.
         </p>
       </article>
     </main>
