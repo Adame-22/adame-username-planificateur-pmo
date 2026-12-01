@@ -118,7 +118,21 @@ export const sfx = {
     tone(1175, 0.4, { type: "triangle", gain: 0.24, at: at + 0.12 });
   },
 
+  boing: (at = 0) => tone(150, 0.3, { type: "triangle", gain: 0.3, at, to: 640 }),
+  sparkle: (at = 0) => {
+    tone(2093, 0.1, { gain: 0.07, at });
+    tone(2637, 0.14, { gain: 0.07, at: at + 0.07 });
+  },
+
   // Sniper
+  count: (n, at = 0) => tone(n === 1 ? 1320 : 880, 0.2, { type: "square", gain: 0.09, at }),
+  bolt: (at = 0) => {
+    noise(0.05, { gain: 0.35, at, type: "highpass", freq: 2200 });
+    tone(210, 0.06, { type: "square", gain: 0.1, at });
+    noise(0.12, { gain: 0.12, at: at + 0.06, type: "bandpass", freq: 1400, to: 700, q: 2 });
+    noise(0.05, { gain: 0.4, at: at + 0.2, type: "highpass", freq: 2600 });
+    tone(260, 0.06, { type: "square", gain: 0.1, at: at + 0.2 });
+  },
   whoosh: (at = 0) => noise(0.6, { gain: 0.25, at, type: "bandpass", freq: 300, to: 4200, q: 0.9, attack: 0.2 }),
   beep: (at = 0) => tone(1500, 0.05, { type: "sine", gain: 0.06, at }),
   thump: (at = 0) => {
