@@ -1,10 +1,16 @@
-import { Dancing_Script } from "next/font/google";
+import { Anton, Dancing_Script } from "next/font/google";
 import styles from "./noel.module.css";
 
 const script = Dancing_Script({
   subsets: ["latin"],
   weight: ["700"],
   variable: "--font-script",
+});
+
+const meme = Anton({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-meme",
 });
 
 export const metadata = {
@@ -42,7 +48,7 @@ const SNOWFLAKES = [
 
 export default function NoelPage() {
   return (
-    <main className={`${styles.root} ${script.variable}`}>
+    <main className={`${styles.root} ${script.variable} ${meme.variable}`}>
       <div className={styles.snow} aria-hidden="true">
         {SNOWFLAKES.map((flake, i) => (
           <span
@@ -67,7 +73,7 @@ export default function NoelPage() {
         </div>
 
         <h1 className={`${styles.title} ${styles.reveal}`}>
-          Alerte : tu es sur la liste des vilaines
+          Cette année, le Père Noël vient… et pas que par la cheminée
         </h1>
 
         <div className={`${styles.divider} ${styles.reveal}`} aria-hidden="true">
@@ -75,36 +81,72 @@ export default function NoelPage() {
         </div>
 
         <p className={`${styles.text} ${styles.reveal}`}>
-          Le Père Noël a vérifié sa liste deux fois : vilaine, vilaine et
-          encore vilaine. Résultat ? Pas de charbon cette année… juste une
-          punition à la hauteur
+          J&apos;ai vu ta liste. Vilaine en janvier, vilaine en juillet, et en
+          novembre t&apos;as carrément battu des records. Le Père Noël a été
+          clair : pas de cadeau pour les filles sages. Ça tombe bien.
         </p>
 
         <p className={`${styles.text} ${styles.reveal}`}>
-          Oublie les chocolats : derrière chaque case se cache une surprise
-          qu&apos;on ne peut pas montrer à la famille.{" "}
-          <strong>24 jours, 24 envies</strong>, et pas une seule ne se
-          déguste toute seule.
+          Oublie les chocolats : <strong>24 cases, 24 trucs qu&apos;on ne
+          fera jamais devant ta mère.</strong> Certaines se lisent, d&apos;autres
+          s&apos;essaient, et deux ou trois risquent de faire trembler les murs
+          (désolé les voisins).
           <br />
-          Les lutins ont démissionné au 3ᵉ paquet. Ils ne veulent pas en
-          parler.
+          Les lutins ont démissionné au 3ᵉ paquet. Le renne a demandé un arrêt
+          maladie.
         </p>
+
+        <div className={`${styles.memes} ${styles.reveal}`}>
+          <figure className={styles.memeChoice}>
+            <figcaption className={styles.memeHead}>Les calendriers de l&apos;Avent :</figcaption>
+            <div className={styles.memeRow}>
+              <span className={`${styles.memeTag} ${styles.memeNo}`}>Non</span>
+              <span>Un chocolat au lait par jour</span>
+            </div>
+            <div className={styles.memeRow}>
+              <span className={`${styles.memeTag} ${styles.memeYes}`}>Oui</span>
+              <span>Ton mec, livré tous les soirs, sans emballage</span>
+            </div>
+          </figure>
+
+          <figure className={styles.memeTweet}>
+            <p>Personne :</p>
+            <p>Absolument personne :</p>
+            <p>
+              <strong>Le Père Noël le 1ᵉʳ décembre :</strong> « Bon… on ouvre
+              la case, ou on ouvre autre chose ? »
+            </p>
+          </figure>
+
+          <figure className={styles.memeSplit}>
+            <div className={styles.memePanel}>
+              <span className={styles.memeCaption}>Ce que tu crois</span>
+              <span className={styles.memeBody}>Plein de paquets sous le sapin</span>
+            </div>
+            <div className={`${styles.memePanel} ${styles.memePanelHot}`}>
+              <span className={styles.memeCaption}>La réalité</span>
+              <span className={styles.memeBody}>
+                Un seul paquet. Et il est pas sous le sapin.
+              </span>
+            </div>
+          </figure>
+        </div>
 
         <div className={`${styles.rule} ${styles.reveal}`}>
           <span className={styles.ruleLabel}>La seule règle</span>
           <span>
-            Chaque soir, après la case, c&apos;est toi que le Père Noël
-            déballe
+            Chaque soir, après la case, c&apos;est moi qui déballe. Le papier
+            cadeau, tu peux l&apos;enlever avant : ça ira plus vite.
           </span>
         </div>
 
         <p className={`${styles.closing} ${styles.reveal}`}>
-          Joyeux décompte, mon amour
+          Joyeux décompte, mon amour. Échauffe-toi, la saison est longue.
         </p>
 
         <p className={`${styles.signedBy} ${styles.reveal}`}>Signé</p>
         <p className={`${styles.signature} ${styles.reveal}`}>
-          celui qui va te faire crier « Ho ho ho »
+          celui qui va te faire crier « Ho ho ho »… et pas que trois fois
         </p>
       </article>
     </main>

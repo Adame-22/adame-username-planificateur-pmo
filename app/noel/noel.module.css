@@ -196,6 +196,133 @@
   transform: rotate(-2deg);
 }
 
+/* --- Mèmes --- */
+
+.memes {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 6px;
+  text-align: left;
+}
+
+.memes figure {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(74, 20, 32, 0.18);
+}
+
+.memeChoice {
+  background: #fff;
+  border: 1.5px solid #e9d6c8;
+}
+
+.memeHead {
+  padding: 9px 14px;
+  background: #2b1418;
+  color: #fff;
+  font-family: var(--font-meme), Impact, sans-serif;
+  font-size: 17px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.memeRow {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.memeRow + .memeRow {
+  border-top: 1.5px dashed #e9d6c8;
+}
+
+.memeTag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 9px;
+  color: #fff;
+  font-family: var(--font-meme), Impact, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.memeNo {
+  background: #9a8f8c;
+  text-decoration: line-through;
+}
+
+.memeYes {
+  background: #c2263d;
+}
+
+.memeTweet {
+  padding: 14px 16px;
+  background: #fff;
+  border: 1.5px solid #e9d6c8;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #1a1a1a;
+}
+
+.memeTweet p {
+  margin: 0;
+}
+
+.memeTweet p + p {
+  margin-top: 6px;
+}
+
+.memeSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.memePanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 132px;
+  padding: 12px 10px;
+  background: linear-gradient(160deg, #5d6470, #2e333b);
+  text-align: center;
+}
+
+.memePanelHot {
+  background: linear-gradient(160deg, #c2263d, #5a0c19);
+}
+
+.memeCaption,
+.memeBody {
+  font-family: var(--font-meme), Impact, sans-serif;
+  color: #fff;
+  text-transform: uppercase;
+  -webkit-text-stroke: 1px #000;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  letter-spacing: 0.02em;
+}
+
+.memeCaption {
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.memeBody {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
 /* --- Apparition progressive --- */
 
 .reveal {
@@ -215,18 +342,21 @@
 .letter > .text:nth-of-type(2) {
   animation-delay: 1s;
 }
-.letter > .rule {
+.letter > .memes {
   animation-delay: 1.4s;
 }
+.letter > .rule {
+  animation-delay: 1.8s;
+}
 .letter > .closing {
-  animation-delay: 1.9s;
+  animation-delay: 2.2s;
 }
 .letter > .signedBy {
-  animation-delay: 2.3s;
+  animation-delay: 2.5s;
 }
 .letter > .signature {
   animation-name: revealSignature;
-  animation-delay: 2.6s;
+  animation-delay: 2.8s;
 }
 
 @keyframes revealUp {
