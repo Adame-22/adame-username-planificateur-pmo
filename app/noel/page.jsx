@@ -8,13 +8,13 @@ const script = Dancing_Script({
 });
 
 export const metadata = {
-  title: "Un message du Père Noël 🎅",
+  title: "Un message du Père Noël",
   description: "Ho ho ho… le Père Noël a un message pour toi.",
   robots: { index: false, follow: false },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Père Noël 🎅",
+    title: "Père Noël",
   },
 };
 
@@ -67,7 +67,7 @@ export default function NoelPage() {
         </div>
 
         <h1 className={`${styles.title} ${styles.reveal}`}>
-          Alerte : tu es sur la liste des vilaines 😈
+          Alerte : tu es sur la liste des vilaines
         </h1>
 
         <div className={`${styles.divider} ${styles.reveal}`} aria-hidden="true">
@@ -77,7 +77,7 @@ export default function NoelPage() {
         <p className={`${styles.text} ${styles.reveal}`}>
           Le Père Noël a vérifié sa liste deux fois : vilaine, vilaine et
           encore vilaine. Résultat ? Pas de charbon cette année… juste une
-          punition à la hauteur 😏
+          punition à la hauteur
         </p>
 
         <p className={`${styles.text} ${styles.reveal}`}>
@@ -94,17 +94,17 @@ export default function NoelPage() {
           <span className={styles.ruleLabel}>La seule règle</span>
           <span>
             Chaque soir, après la case, c&apos;est toi que le Père Noël
-            déballe 🎁
+            déballe
           </span>
         </div>
 
         <p className={`${styles.closing} ${styles.reveal}`}>
-          Joyeux décompte, mon amour ❤️
+          Joyeux décompte, mon amour
         </p>
 
         <p className={`${styles.signedBy} ${styles.reveal}`}>Signé</p>
         <p className={`${styles.signature} ${styles.reveal}`}>
-          celui qui va te faire crier « Ho ho ho » 😈
+          celui qui va te faire crier « Ho ho ho »
         </p>
       </article>
     </main>
