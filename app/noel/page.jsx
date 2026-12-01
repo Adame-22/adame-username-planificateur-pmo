@@ -1,4 +1,5 @@
 import { Anton, Dancing_Script } from "next/font/google";
+import Gift from "./Gift";
 import styles from "./noel.module.css";
 
 const script = Dancing_Script({
@@ -97,7 +98,8 @@ export default function NoelPage() {
         </p>
 
         <div className={`${styles.memes} ${styles.reveal}`}>
-          <figure className={styles.memeChoice}>
+          <figure className={`${styles.memeChoice} ${styles.gifAnimChoice}`}>
+            <span className={styles.gifBadge} aria-hidden="true">GIF</span>
             <figcaption className={styles.memeHead}>Les calendriers de l&apos;Avent :</figcaption>
             <div className={styles.memeRow}>
               <span className={`${styles.memeTag} ${styles.memeNo}`}>Non</span>
@@ -110,15 +112,18 @@ export default function NoelPage() {
           </figure>
 
           <figure className={styles.memeTweet}>
+            <span className={styles.gifBadge} aria-hidden="true">GIF</span>
             <p>Personne :</p>
             <p>Absolument personne :</p>
             <p>
-              <strong>Le Père Noël le 1ᵉʳ décembre :</strong> « Bon… on ouvre
-              la case, ou on ouvre autre chose ? »
+              <strong>Le Père Noël le 1ᵉʳ décembre :</strong> « Bon. On ouvre
+              la case… et après, on ouvre autre chose. »
+              <span className={styles.cursor} aria-hidden="true" />
             </p>
           </figure>
 
-          <figure className={styles.memeSplit}>
+          <figure className={`${styles.memeSplit} ${styles.gifAnimSplit}`}>
+            <span className={styles.gifBadge} aria-hidden="true">GIF</span>
             <div className={styles.memePanel}>
               <span className={styles.memeCaption}>Ce que tu crois</span>
               <span className={styles.memeBody}>Plein de paquets sous le sapin</span>
@@ -130,6 +135,10 @@ export default function NoelPage() {
               </span>
             </div>
           </figure>
+        </div>
+
+        <div className={`${styles.giftWrap} ${styles.reveal}`}>
+          <Gift />
         </div>
 
         <div className={`${styles.rule} ${styles.reveal}`}>
