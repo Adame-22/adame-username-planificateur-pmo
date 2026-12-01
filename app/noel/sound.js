@@ -156,6 +156,38 @@ export const sfx = {
     noise(0.3, { gain: 0.3, at: at + 0.12, type: "bandpass", freq: 900, q: 2 });
   },
 
+  giggle: (at = 0) => {
+    [0, 1, 2, 3, 4].forEach((i) =>
+      tone(i % 2 ? 1250 : 980, 0.07, { type: "triangle", gain: 0.13, at: at + i * 0.09, to: i % 2 ? 1400 : 1100 }),
+    );
+  },
+  crunch: (at = 0) => {
+    noise(0.07, { gain: 0.45, at, type: "bandpass", freq: 2200, q: 0.8 });
+    noise(0.06, { gain: 0.3, at: at + 0.08, type: "bandpass", freq: 1500, q: 0.8 });
+    tone(180, 0.05, { type: "square", gain: 0.08, at });
+  },
+  burp: (at = 0) => tone(125, 0.3, { type: "sawtooth", gain: 0.13, at, to: 72, attack: 0.03 }),
+  lullaby: (at = 0) => {
+    [659, 523, 659, 523, 587, 659, 698, 587, 523].forEach((f, i) => {
+      tone(f, 0.5, { gain: 0.16, at: at + i * 0.34, attack: 0.02 });
+      tone(f * 2, 0.3, { gain: 0.04, at: at + i * 0.34, attack: 0.02 });
+    });
+  },
+  snore: (at = 0) => {
+    noise(0.7, { gain: 0.16, at, freq: 260, to: 620, attack: 0.45 });
+    tone(82, 0.7, { type: "sawtooth", gain: 0.07, at, to: 96, attack: 0.4 });
+    tone(880, 0.5, { gain: 0.03, at: at + 0.75, to: 560, attack: 0.1 });
+  },
+  fuse: (at = 0) => {
+    noise(3.1, { gain: 0.09, at, type: "highpass", freq: 5200, attack: 0.15 });
+    for (let t = 0.1; t < 3; t += 0.23) noise(0.03, { gain: 0.12, at: at + t, type: "highpass", freq: 3500 });
+  },
+  pfft: (at = 0) => {
+    noise(0.4, { gain: 0.2, at, type: "bandpass", freq: 1100, to: 260, q: 0.7, attack: 0.02 });
+    tone(247, 0.32, { type: "sawtooth", gain: 0.1, at: at + 0.5, to: 233, attack: 0.03 });
+    tone(185, 0.6, { type: "sawtooth", gain: 0.1, at: at + 0.86, to: 165, attack: 0.03 });
+  },
+
   // Sniper
   count: (n, at = 0) => tone(n === 1 ? 1320 : 880, 0.2, { type: "square", gain: 0.09, at }),
   bolt: (at = 0) => {
