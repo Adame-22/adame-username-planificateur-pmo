@@ -13,7 +13,7 @@ export default function Gift() {
         className={styles.giftButton}
         onClick={() => setOpen(true)}
         disabled={open}
-        aria-label="Ouvrir le paquet bonus"
+        aria-label="Ouvrir l'indice"
       >
         <span className={styles.giftLid} aria-hidden="true">
           <span className={styles.giftBow} />
@@ -23,8 +23,8 @@ export default function Gift() {
 
       {open ? (
         <p className={styles.giftReveal}>
-          <span className={styles.giftRevealLabel}>Case bonus</span>
-          La case 0, c&apos;est ce soir. Tenue exigée&nbsp;: aucune.
+          <span className={styles.giftRevealLabel}>Indice</span>
+          Va soulever ton oreiller. Tenue exigée&nbsp;: aucune.
         </p>
       ) : (
         <p className={styles.giftHint}>Touche le paquet</p>
